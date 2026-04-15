@@ -18,7 +18,7 @@ function Login() {
       const response = await authService.login({ username, password });
       localStorage.setItem('token', response.data.access_token);
       localStorage.setItem('username', response.data.username);
-      navigate('/dashboard');
+      navigate('/diagnosis');
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed');
     } finally {

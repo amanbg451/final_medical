@@ -106,7 +106,7 @@ function DiagnosisPage() {
         alignItems: 'center',
         boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
       }}>
-        <h1 style={{ color: '#667eea', margin: 0 }}>
+        <h1 style={{ color: '#0d6efd', margin: 0 }}>
           <i className="fas fa-microscope" style={{ marginRight: '10px' }}></i>
           Swasthya Rakshak
         </h1>
@@ -133,7 +133,7 @@ function DiagnosisPage() {
       {/* Hero Section */}
       <div style={{
         textAlign: 'center',
-        padding: '50px 20px',
+        padding: '60px 20px',
         background: 'rgba(13,110,253,0.08)'
       }}>
         <i className="fas fa-microscope" style={{ fontSize: '60px', color: '#0d6efd', marginBottom: '20px' }}></i>
