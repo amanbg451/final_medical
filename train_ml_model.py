@@ -68,8 +68,7 @@ X_encoded = mlb.fit_transform(X_data)
 model = RandomForestClassifier(
     n_estimators=300,
     max_depth=None,
-    random_state=42,
-    enable_missing_values_support=True
+    random_state=42
 )
 
 model.fit(X_encoded, y_data)
