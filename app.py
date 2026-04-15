@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-CORS(app)  # Allow React to connect
+CORS(app)
 bcrypt = Bcrypt(app)
 
 # Configuration
@@ -29,16 +29,16 @@ db = client['medical_diagnosis']
 users_collection = db['users']
 history_collection = db['diagnosis_history']
 
-# Load knowledge base once (YOUR EXISTING CODE)
+# Load knowledge base
 diseases, emergency_symptoms, disease_details = load_knowledge_base()
 
-# Extract all unique symptoms for dropdown (YOUR EXISTING CODE)
+# Extract all unique symptoms for dropdown
 all_symptoms = sorted({
     s for d in diseases for s in d["symptoms"]
 })
 
 # ==================================================
-# YOUR EXISTING WEB ROUTES (Keep for now)
+# EXISTING WEB ROUTES (Flask Templates)
 # ==================================================
 
 @app.route("/")
@@ -61,7 +61,6 @@ def contact():
 def developer():
     return render_template("developer.html")
 
-# YOUR EXISTING PREDICTION ROUTE (Keep for web version)
 @app.route("/predict", methods=["POST"])
 def predict():
     age = request.form.get("age")
@@ -113,15 +112,13 @@ def predict():
     )
 
 # ==================================================
-# NEW API ROUTES FOR REACT + MONGODB
+# API ROUTES FOR REACT
 # ==================================================
 
-# Health check
 @app.route('/api/health', methods=['GET'])
 def health_check():
     return jsonify({'message': 'Backend is working!'}), 200
 
-# Register
 @app.route('/api/register', methods=['POST'])
 def register():
     try:
@@ -130,14 +127,11 @@ def register():
         email = data.get('email')
         password = data.get('password')
         
-        # Check if user exists
         if users_collection.find_one({'$or': [{'username': username}, {'email': email}]}):
             return jsonify({'error': 'User already exists'}), 400
         
-        # Hash password
         hashed_password = bcrypt.generate_password_hash(password).decode('utf-8')
         
-        # Create user
         user = {
             'username': username,
             'email': email,
@@ -147,8 +141,6 @@ def register():
         }
         
         users_collection.insert_one(user)
-        
-        # Create access token
         access_token = create_access_token(identity=username)
         
         return jsonify({
@@ -160,7 +152,6 @@ def register():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# Login
 @app.route('/api/login', methods=['POST'])
 def login():
     try:
@@ -168,13 +159,11 @@ def login():
         username = data.get('username')
         password = data.get('password')
         
-        # Find user
         user = users_collection.find_one({'username': username})
         
         if not user or not bcrypt.check_password_hash(user['password'], password):
             return jsonify({'error': 'Invalid credentials'}), 401
         
-        # Create access token
         access_token = create_access_token(identity=username)
         
         return jsonify({
@@ -186,7 +175,6 @@ def login():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# API PREDICT ROUTE (For React - uses YOUR EXISTING ML MODEL)
 @app.route('/api/predict', methods=['POST'])
 @jwt_required()
 def api_predict():
@@ -194,16 +182,14 @@ def api_predict():
         current_user = get_jwt_identity()
         data = request.json
         
-        # Get symptoms from React frontend
         symptoms_list = data.get('symptoms', [])
         
-        # Convert to the format your ML model expects
         parsed_symptoms = []
         for symptom in symptoms_list:
             parsed_symptoms.append({
                 "name": symptom,
-                "severity": 3,  # Default severity
-                "days": 2       # Default days
+                "severity": 3,
+                "days": 2
             })
         
         profile = {
@@ -212,10 +198,7 @@ def api_predict():
             "symptoms": parsed_symptoms
         }
         
-        # YOUR EXISTING ML MODEL PREDICTION (SAME AS BEFORE)
         results = predict_disease(profile)
-        
-        # Format results
         top_results = sorted([(d, s) for d, s in results if s > 0], key=lambda x: x[1], reverse=True)[:3]
         
         prediction_result = {
@@ -224,7 +207,6 @@ def api_predict():
             "all_predictions": [{"disease": d, "confidence": c} for d, c in top_results]
         }
         
-        # Save to history in MongoDB
         history_entry = {
             'username': current_user,
             'symptoms': symptoms_list,
@@ -234,7 +216,6 @@ def api_predict():
         
         history_collection.insert_one(history_entry)
         
-        # Update user diagnosis count
         users_collection.update_one(
             {'username': current_user},
             {'$inc': {'diagnosis_count': 1}}
@@ -249,7 +230,6 @@ def api_predict():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# Get user's diagnosis history
 @app.route('/api/history', methods=['GET'])
 @jwt_required()
 def get_history():
@@ -269,7 +249,6 @@ def get_history():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-# Get user profile
 @app.route('/api/profile', methods=['GET'])
 @jwt_required()
 def get_profile():
@@ -281,6 +260,61 @@ def get_profile():
         )
         
         return jsonify({'user': user}), 200
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/profile', methods=['PUT'])
+@jwt_required()
+def update_profile():
+    try:
+        current_user = get_jwt_identity()
+        data = request.json
+        new_username = data.get('username')
+        new_email = data.get('email')
+        
+        if new_username != current_user:
+            existing = users_collection.find_one({'username': new_username})
+            if existing:
+                return jsonify({'error': 'Username already taken'}), 400
+        
+        users_collection.update_one(
+            {'username': current_user},
+            {'$set': {'username': new_username, 'email': new_email}}
+        )
+        
+        updated_user = users_collection.find_one(
+            {'username': new_username},
+            {'_id': 0, 'password': 0}
+        )
+        
+        return jsonify({'user': updated_user}), 200
+    
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/change-password', methods=['POST'])
+@jwt_required()
+def change_password():
+    try:
+        current_user = get_jwt_identity()
+        data = request.json
+        current_password = data.get('currentPassword')
+        new_password = data.get('newPassword')
+        
+        user = users_collection.find_one({'username': current_user})
+        
+        if not user or not bcrypt.check_password_hash(user['password'], current_password):
+            return jsonify({'error': 'Current password is incorrect'}), 401
+        
+        hashed_password = bcrypt.generate_password_hash(new_password).decode('utf-8')
+        
+        users_collection.update_one(
+            {'username': current_user},
+            {'$set': {'password': hashed_password}}
+        )
+        
+        return jsonify({'message': 'Password changed successfully'}), 200
     
     except Exception as e:
         return jsonify({'error': str(e)}), 500
