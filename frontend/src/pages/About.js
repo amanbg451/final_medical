@@ -1,8 +1,31 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  UserRound, 
+  Stethoscope, 
+  History, 
+  Info, 
+  LogOut,
+  Brain,
+  Mic,
+  Database,
+  User,
+  Settings,
+  ClipboardList,
+  Eye,
+  Target,
+  Heart,
+  Shield,
+  Menu,
+  X,
+  ChevronRight,
+  FileText
+} from 'lucide-react';
 
 function About() {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [expandedSteps, setExpandedSteps] = useState({});
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -11,279 +34,682 @@ function About() {
     navigate('/login');
   };
 
-  const menuItems = [
-    { name: 'Dashboard', icon: 'fas fa-tachometer-alt', path: '/diagnosis' },
-    { name: 'New Diagnosis', icon: 'fas fa-stethoscope', path: '/diagnosis' },
-    { name: 'History', icon: 'fas fa-history', path: '/history' },
-    { name: 'Profile', icon: 'fas fa-user-circle', path: '/profile' },
-    { name: 'About', icon: 'fas fa-info-circle', path: '/about' },
-    { name: 'Logout', icon: 'fas fa-sign-out-alt', action: handleLogout }
+  const toggleStep = (step) => {
+    setExpandedSteps(prev => ({
+      ...prev,
+      [step]: !prev[step]
+    }));
+  };
+
+  const navItems = [
+    { name: 'New Diagnosis', icon: Stethoscope, path: '/diagnosis' },
+    { name: 'History', icon: History, path: '/history' },
+    { name: 'Profile', icon: UserRound, path: '/profile' },
+    { name: 'About', icon: Info, path: '/about' },
+    { name: 'Blog', icon: FileText, path: '/blog' },
   ];
 
-  return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'linear-gradient(135deg, #2c3e50 0%, #34495e 100%)' }}>
-      {/* Sidebar */}
-      <div style={{
-        width: sidebarOpen ? '280px' : '80px',
-        background: 'linear-gradient(180deg, #0d6efd 0%, #0a58ca 100%)',
-        color: 'white',
-        transition: 'width 0.3s ease',
-        position: 'fixed',
-        height: '100vh',
-        overflowX: 'hidden',
-        zIndex: 1000,
-        boxShadow: '2px 0 10px rgba(0,0,0,0.1)'
-      }}>
-        {/* Logo */}
-        <div style={{
-          padding: '20px',
-          textAlign: 'center',
-          borderBottom: '1px solid rgba(255,255,255,0.2)',
-          marginBottom: '20px'
-        }}>
-          {sidebarOpen ? (
-            <>
-              <i className="fas fa-microscope" style={{ fontSize: '40px', marginBottom: '10px' }}></i>
-              <h3 style={{ margin: 0, fontSize: '18px' }}>Swasthya Rakshak</h3>
-              <small style={{ fontSize: '11px', opacity: 0.8 }}>AI Medical Diagnosis</small>
-            </>
-          ) : (
-            <i className="fas fa-microscope" style={{ fontSize: '30px' }}></i>
-          )}
-        </div>
+  const features = [
+    {
+      icon: Brain,
+      title: 'AI-Powered Diagnosis',
+      description: 'Utilizing advanced machine learning models trained on extensive medical datasets to predict diseases based on symptoms.',
+      color: '#667eea'
+    },
+    {
+      icon: Mic,
+      title: 'Voice Recognition',
+      description: 'Seamlessly input symptoms using speech recognition technology for a hands-free experience.',
+      color: '#10b981'
+    },
+    {
+      icon: Database,
+      title: 'Comprehensive Datasets',
+      description: 'Backed by rich datasets including symptoms, medications, diets, and general advices for holistic health advice.',
+      color: '#f59e0b'
+    }
+  ];
 
-        {/* Toggle Button */}
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
+ const steps = [
+  {
+    icon: User,
+    title: 'Input Your Symptoms',
+    description: 'Describe your symptoms through text input or voice recognition. Our intelligent system provides real-time suggestions to help you articulate accurately.',
+    color: '#667eea'
+  },
+  {
+    icon: Settings,
+    title: 'AI Analysis',
+    description: 'Our machine learning model processes your input against a vast database of medical knowledge to generate potential diagnoses.',
+    color: '#10b981'
+  },
+  {
+    icon: ClipboardList,
+    title: 'Receive Comprehensive Advice',
+    description: 'Get detailed information including disease descriptions, precautions, medications, dietary recommendations, and workout tips tailored to your health needs.',
+    color: '#f59e0b'
+  }
+];
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      position: 'relative',
+      overflowX: 'hidden',
+    }}>
+      {/* Animated Background Elements */}
+      <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        <motion.div
           style={{
             position: 'absolute',
-            right: '-12px',
-            top: '20px',
-            background: 'white',
-            border: 'none',
+            top: '-20%',
+            right: '-10%',
+            width: '500px',
+            height: '500px',
+            background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
-            width: '24px',
-            height: '24px',
-            cursor: 'pointer',
-            color: '#0d6efd',
+          }}
+          animate={{
+            scale: [1, 1.2, 1],
+            x: [0, 50, 0],
+          }}
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          style={{
+            position: 'absolute',
+            bottom: '-20%',
+            left: '-10%',
+            width: '400px',
+            height: '400px',
+            background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
+            borderRadius: '50%',
+          }}
+          animate={{
+            scale: [1.2, 1, 1.2],
+            y: [0, -50, 0],
+          }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
+
+      {/* Navbar */}
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", damping: 20 }}
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 1000,
+          background: 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(10px)',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        }}
+      >
+        <div style={{
+          maxWidth: '1400px',
+          margin: '0 auto',
+          padding: '1rem 2rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+        }}>
+          {/* Logo */}
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer',
+            }}
+            onClick={() => navigate('/diagnosis')}
+          >
+            <img 
+              src="/logo.png" 
+              alt="Swasthya Rakshak" 
+              style={{
+                width: '40px',
+                height: '40px',
+                objectFit: 'contain',
+              }}
+            />
+            <div>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1e1b4b' }}>
+                Swasthya Rakshak
+              </h3>
+              <p style={{ margin: 0, fontSize: '11px', color: '#6b7280' }}>AI Medical Diagnosis</p>
+            </div>
+          </motion.div>
+
+          {/* Desktop Menu */}
+          <div style={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
-          }}
-        >
-          <i className={`fas fa-chevron-${sidebarOpen ? 'left' : 'right'}`} style={{ fontSize: '12px' }}></i>
-        </button>
+            gap: '20px',
+          }}>
+            <div style={{
+              display: 'flex',
+              gap: '10px',
+              alignItems: 'center',
+            }}>
+              {navItems.map((item, index) => {
+                const Icon = item.icon;
+                const isActive = window.location.pathname === item.path;
+                return (
+                  <motion.button
+                    key={index}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => navigate(item.path)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '8px 16px',
+                      background: isActive ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'transparent',
+                      color: isActive ? 'white' : '#4b5563',
+                      border: 'none',
+                      borderRadius: '12px',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s',
+                      fontWeight: 500,
+                    }}
+                  >
+                    <Icon size={18} />
+                    <span>{item.name}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
 
-        {/* Menu Items */}
-        <div style={{ padding: '0 15px' }}>
-          {menuItems.map((item, index) => (
-            <div
-              key={index}
-              onClick={item.action || (() => navigate(item.path))}
+            {/* User Profile */}
+            <motion.div
+              whileHover={{ scale: 1.05 }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                padding: '12px 15px',
-                marginBottom: '5px',
-                borderRadius: '10px',
+                gap: '12px',
+                padding: '5px 12px',
+                background: '#f3f4f6',
+                borderRadius: '50px',
                 cursor: 'pointer',
-                transition: 'all 0.3s',
-                backgroundColor: window.location.pathname === item.path ? 'rgba(255,255,255,0.2)' : 'transparent'
               }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.2)'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 
-                window.location.pathname === item.path ? 'rgba(255,255,255,0.2)' : 'transparent'
-              }
+              onClick={() => navigate('/profile')}
             >
-              <i className={item.icon} style={{ width: '24px', fontSize: '18px' }}></i>
-              {sidebarOpen && <span style={{ marginLeft: '10px' }}>{item.name}</span>}
-            </div>
-          ))}
+              <div style={{
+                width: '36px',
+                height: '36px',
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <UserRound size={18} color="white" />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: '12px', fontWeight: 500, color: '#1e1b4b' }}>
+                  {localStorage.getItem('username') || 'User'}
+                </span>
+                <span style={{ fontSize: '10px', color: '#6b7280' }}>Patient</span>
+              </div>
+            </motion.div>
+
+            {/* Logout Button */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleLogout}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 16px',
+                background: '#ef4444',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                fontWeight: 500,
+              }}
+            >
+              <LogOut size={18} />
+              <span>Logout</span>
+            </motion.button>
+
+            {/* Mobile Menu Button */}
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              style={{
+                display: 'none',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '8px',
+              }}
+              className="mobile-menu-btn"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </motion.button>
+          </div>
         </div>
 
-        {/* User Info */}
-        {sidebarOpen && (
-          <div style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            padding: '20px',
-            borderTop: '1px solid rgba(255,255,255,0.2)',
-            fontSize: '12px',
-            textAlign: 'center'
-          }}>
-            <i className="fas fa-user-circle" style={{ fontSize: '30px', marginBottom: '5px' }}></i>
-            <div>{localStorage.getItem('username')}</div>
-            <small style={{ opacity: 0.7 }}>Patient Portal</small>
-          </div>
-        )}
-      </div>
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              style={{
+                background: 'white',
+                borderTop: '1px solid #e5e7eb',
+                overflow: 'hidden',
+              }}
+            >
+              <div style={{ padding: '1rem' }}>
+                {navItems.map((item, index) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.button
+                      key={index}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => {
+                        navigate(item.path);
+                        setMobileMenuOpen(false);
+                      }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        width: '100%',
+                        padding: '12px',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        borderRadius: '8px',
+                        marginBottom: '5px',
+                      }}
+                    >
+                      <Icon size={20} color="#667eea" />
+                      <span>{item.name}</span>
+                    </motion.button>
+                  );
+                })}
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleLogout}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    width: '100%',
+                    padding: '12px',
+                    background: '#fee2e2',
+                    border: 'none',
+                    cursor: 'pointer',
+                    borderRadius: '8px',
+                    color: '#dc2626',
+                    marginTop: '5px',
+                  }}
+                >
+                  <LogOut size={20} />
+                  <span>Logout</span>
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
 
       {/* Main Content */}
       <div style={{
-        marginLeft: sidebarOpen ? '280px' : '80px',
-        transition: 'margin-left 0.3s ease',
-        width: '100%',
-        padding: '20px'
+        maxWidth: '1200px',
+        margin: '0 auto',
+        padding: '2rem',
+        position: 'relative',
+        zIndex: 1,
       }}>
         {/* Hero Section */}
-        <section style={{
-          background: 'linear-gradient(135deg, #34495e 0%, #2c3e50 100%)',
-          padding: '80px 0',
-          textAlign: 'center',
-          borderRadius: '15px',
-          marginBottom: '40px'
-        }}>
-          <div className="container">
-            <h1 style={{
-              fontSize: '3rem',
+        <motion.section
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          style={{
+            background: 'rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(10px)',
+            borderRadius: '24px',
+            padding: '60px 40px',
+            marginBottom: '50px',
+            textAlign: 'center',
+            color: 'white',
+            border: '1px solid rgba(255,255,255,0.2)',
+          }}
+        >
+          <motion.div
+            animate={{ 
+              rotate: 360,
+              scale: [1, 1.1, 1]
+            }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            style={{ display: 'inline-block', marginBottom: '20px' }}
+          >
+            <Brain size={64} color="white" />
+          </motion.div>
+          <h1 style={{
+            fontSize: 'clamp(32px, 5vw, 56px)',
+            fontWeight: 'bold',
+            marginBottom: '15px',
+          }}>
+            About Swasthya Rakshak
+          </h1>
+          <p style={{ fontSize: '20px', opacity: 0.95, maxWidth: '700px', margin: '0 auto' }}>
+            Empowering Health Through AI: Your Intelligent Health Companion
+          </p>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => navigate('/diagnosis')}
+            style={{
+              marginTop: '30px',
+              padding: '14px 32px',
+              background: 'white',
+              color: '#667eea',
+              border: 'none',
+              borderRadius: '50px',
+              fontSize: '16px',
               fontWeight: 'bold',
-              textShadow: '2px 2px 4px rgba(0,0,0,0.5)',
-              color: '#ecf0f1'
-            }}>About Swasthya Rakshak</h1>
-            <p style={{
-              fontSize: '1.5rem',
-              margin: '20px 0',
-              color: '#ecf0f1'
-            }}>Empowering Health Through AI: Your Intelligent Health Companion</p>
-            <button 
-              onClick={() => navigate('/diagnosis')}
-              style={{
-                background: 'linear-gradient(90deg, #3498db 0%, #2980b9 100%)',
-                border: 'none',
-                borderRadius: '25px',
-                padding: '15px 30px',
-                fontSize: '1.2rem',
-                color: 'white',
-                cursor: 'pointer'
-              }}
-            >
-              Get Started
-            </button>
-          </div>
-        </section>
+              cursor: 'pointer',
+              boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
+            }}
+          >
+            Get Started
+          </motion.button>
+        </motion.section>
 
         {/* Features Section */}
-        <div style={{ marginBottom: '60px' }}>
-          <h2 style={{ textAlign: 'center', marginBottom: '40px', color: '#ecf0f1' }}>Our Key Features</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '30px' }}>
-            <div style={{
-              background: 'linear-gradient(135deg, #34495e 0%, #2c3e50 100%)',
-              border: '1px solid #5dade2',
-              borderRadius: '15px',
-              padding: '30px',
-              textAlign: 'center',
-              color: '#ecf0f1'
-            }}>
-              <i className="fas fa-brain" style={{ fontSize: '3rem', color: '#3498db', marginBottom: '20px' }}></i>
-              <h5>AI-Powered Diagnosis</h5>
-              <p>Utilizing advanced machine learning models trained on extensive medical datasets to predict diseases based on symptoms.</p>
-            </div>
-            <div style={{
-              background: 'linear-gradient(135deg, #34495e 0%, #2c3e50 100%)',
-              border: '1px solid #5dade2',
-              borderRadius: '15px',
-              padding: '30px',
-              textAlign: 'center',
-              color: '#ecf0f1'
-            }}>
-              <i className="fas fa-microphone" style={{ fontSize: '3rem', color: '#3498db', marginBottom: '20px' }}></i>
-              <h5>Voice Recognition</h5>
-              <p>Seamlessly input symptoms using speech recognition technology for a hands-free experience.</p>
-            </div>
-            <div style={{
-              background: 'linear-gradient(135deg, #34495e 0%, #2c3e50 100%)',
-              border: '1px solid #5dade2',
-              borderRadius: '15px',
-              padding: '30px',
-              textAlign: 'center',
-              color: '#ecf0f1'
-            }}>
-              <i className="fas fa-database" style={{ fontSize: '3rem', color: '#3498db', marginBottom: '20px' }}></i>
-              <h5>Comprehensive Datasets</h5>
-              <p>Backed by rich datasets including symptoms, medications, diets, and general advices for holistic health advice.</p>
-            </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          style={{ marginBottom: '60px' }}
+        >
+          <h2 style={{ 
+            textAlign: 'center', 
+            marginBottom: '40px', 
+            color: 'white',
+            fontSize: '32px',
+            fontWeight: 'bold'
+          }}>
+            Our Key Features
+          </h2>
+          <div style={{ 
+            display: 'grid', 
+            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', 
+            gap: '30px' 
+          }}>
+            {features.map((feature, index) => {
+              const Icon = feature.icon;
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 + index * 0.1 }}
+                  whileHover={{ y: -5 }}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.95)',
+                    borderRadius: '20px',
+                    padding: '30px',
+                    textAlign: 'center',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
+                  }}
+                >
+                  <div style={{
+                    width: '70px',
+                    height: '70px',
+                    background: `linear-gradient(135deg, ${feature.color} 0%, ${feature.color}cc 100%)`,
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    margin: '0 auto 20px',
+                  }}>
+                    <Icon size={32} color="white" />
+                  </div>
+                  <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
+                    {feature.title}
+                  </h3>
+                  <p style={{ color: '#6b7280', lineHeight: '1.6' }}>
+                    {feature.description}
+                  </p>
+                </motion.div>
+              );
+            })}
           </div>
-        </div>
+        </motion.div>
 
         {/* How It Works Section */}
-        <div style={{ marginBottom: '60px' }}>
-          <h2 style={{ textAlign: 'center', marginBottom: '40px', color: '#ecf0f1' }}>How It Works</h2>
-          <div style={{ borderRadius: '10px', overflow: 'hidden' }}>
-            <div style={{ background: '#34495e', border: '1px solid #5dade2', marginBottom: '10px', borderRadius: '8px' }}>
-              <button style={{
-                width: '100%',
-                padding: '15px 20px',
-                textAlign: 'left',
-                background: 'linear-gradient(90deg, #34495e 0%, #2c3e50 100%)',
-                color: '#ecf0f1',
-                border: 'none',
-                fontSize: '1.1rem',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                borderRadius: '8px'
-              }}>
-                <i className="fas fa-user-md me-2"></i> Step 1: Input Your Symptoms
-              </button>
-              <div style={{ padding: '20px', color: '#ecf0f1' }}>
-                Describe your symptoms through text input or voice recognition. Our intelligent system provides real-time suggestions to help you articulate accurately.
-              </div>
-            </div>
-            <div style={{ background: '#34495e', border: '1px solid #5dade2', marginBottom: '10px', borderRadius: '8px' }}>
-              <button style={{
-                width: '100%',
-                padding: '15px 20px',
-                textAlign: 'left',
-                background: 'linear-gradient(90deg, #34495e 0%, #2c3e50 100%)',
-                color: '#ecf0f1',
-                border: 'none',
-                fontSize: '1.1rem',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                borderRadius: '8px'
-              }}>
-                <i className="fas fa-cogs me-2"></i> Step 2: AI Analysis
-              </button>
-              <div style={{ padding: '20px', color: '#ecf0f1' }}>
-                Our machine learning model processes your input against a vast database of medical knowledge to generate potential diagnoses.
-              </div>
-            </div>
-            <div style={{ background: '#34495e', border: '1px solid #5dade2', borderRadius: '8px' }}>
-              <button style={{
-                width: '100%',
-                padding: '15px 20px',
-                textAlign: 'left',
-                background: 'linear-gradient(90deg, #34495e 0%, #2c3e50 100%)',
-                color: '#ecf0f1',
-                border: 'none',
-                fontSize: '1.1rem',
-                fontWeight: 'bold',
-                cursor: 'pointer',
-                borderRadius: '8px'
-              }}>
-                <i className="fas fa-clipboard-list me-2"></i> Step 3: Receive Comprehensive Advice
-              </button>
-              <div style={{ padding: '20px', color: '#ecf0f1' }}>
-                Get detailed information including disease descriptions, precautions, medications, dietary recommendations, and workout tips tailored to your health needs.
-              </div>
-            </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          style={{ marginBottom: '60px' }}
+        >
+          <h2 style={{ 
+            textAlign: 'center', 
+            marginBottom: '40px', 
+            color: 'white',
+            fontSize: '32px',
+            fontWeight: 'bold'
+          }}>
+            How It Works
+          </h2>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+            {steps.map((step, index) => {
+              const Icon = step.icon;
+              const isExpanded = expandedSteps[index];
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.5 + index * 0.1 }}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.95)',
+                    borderRadius: '16px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <motion.button
+                    onClick={() => toggleStep(index)}
+                    whileHover={{ backgroundColor: '#f9fafb' }}
+                    style={{
+                      width: '100%',
+                      padding: '20px 25px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '15px',
+                      background: 'white',
+                      border: 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div style={{
+                      width: '48px',
+                      height: '48px',
+                      background: `linear-gradient(135deg, ${step.color} 0%, ${step.color}cc 100%)`,
+                      borderRadius: '12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                      <Icon size={24} color="white" />
+                    </div>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ 
+                          fontSize: '14px', 
+                          fontWeight: 'bold', 
+                          color: step.color 
+                        }}>
+                          Step {index + 1}
+                        </span>
+                        <h3 style={{ 
+                          fontSize: '18px', 
+                          fontWeight: 'bold', 
+                          margin: 0,
+                          color: '#1f2937'
+                        }}>
+                          {step.title}
+                        </h3>
+                      </div>
+                    </div>
+                    <ChevronRight 
+                      size={20} 
+                      style={{ 
+                        transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.3s',
+                        color: '#9ca3af'
+                      }} 
+                    />
+                  </motion.button>
+                  <AnimatePresence>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        style={{
+                          padding: '0 25px 25px 88px',
+                          color: '#6b7280',
+                          lineHeight: '1.6',
+                          borderTop: '1px solid #f0f0f0',
+                        }}
+                      >
+                        {step.description}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              );
+            })}
           </div>
-        </div>
+        </motion.div>
 
-        {/* Our Story Section */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px', marginBottom: '60px' }}>
-          <div>
-            <h2 style={{ color: '#ecf0f1' }}>Our Vision</h2>
-            <p style={{ color: '#ecf0f1' }}>We envision a world where access to healthcare information is not just a luxury but a fundamental right. Our journey began with a simple yet powerful idea: to empower individuals with the knowledge and tools they need to take control of their health.</p>
-          </div>
-          <div>
-            <h2 style={{ color: '#ecf0f1' }}>Our Mission</h2>
-            <p style={{ color: '#ecf0f1' }}>At Swasthya Rakshak, our mission is to provide you with a seamless and intuitive platform that leverages the power of artificial intelligence and machine learning. We want to assist you in identifying potential health concerns based on your reported symptoms, all while offering a wealth of educational resources to enhance your health literacy.</p>
-          </div>
-        </div>
+        {/* Vision & Mission Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
+            gap: '30px',
+            marginBottom: '60px',
+          }}
+        >
+          <motion.div
+            whileHover={{ y: -5 }}
+            style={{
+              background: 'rgba(255, 255, 255, 0.95)',
+              borderRadius: '20px',
+              padding: '30px',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
+            }}
+          >
+            <div style={{
+              width: '60px',
+              height: '60px',
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '20px',
+            }}>
+              <Eye size={28} color="white" />
+            </div>
+            <h3 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
+              Our Vision
+            </h3>
+            <p style={{ color: '#6b7280', lineHeight: '1.6' }}>
+              We envision a world where access to healthcare information is not just a luxury but a fundamental right. 
+              Our journey began with a simple yet powerful idea: to empower individuals with the knowledge and tools 
+              they need to take control of their health.
+            </p>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ y: -5 }}
+            style={{
+              background: 'rgba(255, 255, 255, 0.95)',
+              borderRadius: '20px',
+              padding: '30px',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
+            }}
+          >
+            <div style={{
+              width: '60px',
+              height: '60px',
+              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '20px',
+            }}>
+              <Target size={28} color="white" />
+            </div>
+            <h3 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
+              Our Mission
+            </h3>
+            <p style={{ color: '#6b7280', lineHeight: '1.6' }}>
+              At Swasthya Rakshak, our mission is to provide you with a seamless and intuitive platform that leverages 
+              the power of artificial intelligence and machine learning. We want to assist you in identifying potential 
+              health concerns based on your reported symptoms.
+            </p>
+          </motion.div>
+        </motion.div>
       </div>
+
+      {/* Footer */}
+      <motion.footer
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+        style={{
+          textAlign: 'center',
+          marginTop: '40px',
+          padding: '20px',
+          color: 'rgba(255,255,255,0.8)',
+          fontSize: '14px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+          <Heart size={14} />
+          <span>© 2026 Swasthya Rakshak - AI Medical Diagnosis System</span>
+          <Shield size={14} />
+        </div>
+      </motion.footer>
+
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+          .mobile-menu-btn {
+            display: block !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

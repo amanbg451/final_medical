@@ -1,13 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  UserRound, 
+  Stethoscope, 
+  History, 
+  Info, 
+  LogOut,
+  Sparkles,
+  Calendar,
+  Lock,
+  Key,
+  Save,
+  X,
+  Edit,
+  User,
+  Mail,
+  ChartLine,
+  Shield,
+  Heart,
+  Menu,
+  Home,
+  CheckCircle2,
+  AlertCircle,
+  FileText
+} from 'lucide-react';
 import axios from 'axios';
 
 function Profile() {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [user, setUser] = useState(null);
   const [stats, setStats] = useState({});
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: ''
@@ -67,9 +92,11 @@ function Profile() {
       setUser(response.data.user);
       localStorage.setItem('username', response.data.user.username);
       setMessage({ type: 'success', text: 'Profile updated successfully!' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       setEditing(false);
     } catch (error) {
       setMessage({ type: 'error', text: error.response?.data?.error || 'Update failed' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     }
   };
 
@@ -79,11 +106,13 @@ function Profile() {
     
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       setMessage({ type: 'error', text: 'New passwords do not match' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       return;
     }
     
     if (passwordData.newPassword.length < 6) {
       setMessage({ type: 'error', text: 'Password must be at least 6 characters' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       return;
     }
 
@@ -98,10 +127,12 @@ function Profile() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setMessage({ type: 'success', text: 'Password changed successfully!' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setShowPasswordForm(false);
     } catch (error) {
       setMessage({ type: 'error', text: error.response?.data?.error || 'Password change failed' });
+      setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     }
   };
 
@@ -115,191 +146,457 @@ function Profile() {
     });
   };
 
-  const menuItems = [
-    { name: 'Dashboard', icon: 'fas fa-tachometer-alt', path: '/diagnosis' },
-    { name: 'New Diagnosis', icon: 'fas fa-stethoscope', path: '/diagnosis' },
-    { name: 'History', icon: 'fas fa-history', path: '/history' },
-    { name: 'Profile', icon: 'fas fa-user-circle', path: '/profile' },
-    { name: 'About', icon: 'fas fa-info-circle', path: '/about' },
-    { name: 'Logout', icon: 'fas fa-sign-out-alt', action: handleLogout }
+  const navItems = [
+    { name: 'New Diagnosis', icon: Stethoscope, path: '/diagnosis' },
+    { name: 'History', icon: History, path: '/history' },
+    { name: 'Profile', icon: UserRound, path: '/profile' },
+    { name: 'About', icon: Info, path: '/about' },
+    { name: 'Blog', icon: FileText, path: '/blog' },
   ];
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <i className="fas fa-spinner fa-spin" style={{ fontSize: '48px', color: '#0d6efd' }}></i>
+      <div style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}>
+        <div style={{ 
+          display: 'inline-block',
+          animation: 'spin 1s linear infinite',
+        }}>
+          <Sparkles size={48} color="white" />
+        </div>
+        <style>{`
+          @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+        `}</style>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: '#f4f6f9' }}>
-      {/* Sidebar */}
-      <div style={{
-        width: sidebarOpen ? '280px' : '80px',
-        background: 'linear-gradient(180deg, #0d6efd 0%, #0a58ca 100%)',
-        color: 'white',
-        transition: 'width 0.3s ease',
-        position: 'fixed',
-        height: '100vh',
-        overflowX: 'hidden',
-        zIndex: 1000,
-        boxShadow: '2px 0 10px rgba(0,0,0,0.1)'
-      }}>
-        <div style={{
-          padding: '20px',
-          textAlign: 'center',
-          borderBottom: '1px solid rgba(255,255,255,0.2)',
-          marginBottom: '20px'
-        }}>
-          {sidebarOpen ? (
-            <>
-              <i className="fas fa-microscope" style={{ fontSize: '40px', marginBottom: '10px' }}></i>
-              <h3 style={{ margin: 0, fontSize: '18px' }}>Swasthya Rakshak</h3>
-              <small style={{ fontSize: '11px', opacity: 0.8 }}>AI Medical Diagnosis</small>
-            </>
-          ) : (
-            <i className="fas fa-microscope" style={{ fontSize: '30px' }}></i>
-          )}
-        </div>
-
-        <button
-          onClick={() => setSidebarOpen(!sidebarOpen)}
+    <div style={{
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      position: 'relative',
+      overflowX: 'hidden',
+    }}>
+      {/* Animated Background Elements */}
+      <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        <motion.div
           style={{
             position: 'absolute',
-            right: '-12px',
-            top: '20px',
-            background: 'white',
-            border: 'none',
+            top: '-20%',
+            right: '-10%',
+            width: '500px',
+            height: '500px',
+            background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
-            width: '24px',
-            height: '24px',
-            cursor: 'pointer',
-            color: '#0d6efd',
+          }}
+          animate={{
+            scale: [1, 1.2, 1],
+            x: [0, 50, 0],
+          }}
+          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          style={{
+            position: 'absolute',
+            bottom: '-20%',
+            left: '-10%',
+            width: '400px',
+            height: '400px',
+            background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
+            borderRadius: '50%',
+          }}
+          animate={{
+            scale: [1.2, 1, 1.2],
+            y: [0, -50, 0],
+          }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
+
+      {/* Navbar */}
+      <motion.nav
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ type: "spring", damping: 20 }}
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 1000,
+          background: 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(10px)',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        }}
+      >
+        <div style={{
+          maxWidth: '1400px',
+          margin: '0 auto',
+          padding: '1rem 2rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+        }}>
+          {/* Logo */}
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              cursor: 'pointer',
+            }}
+            onClick={() => navigate('/diagnosis')}
+          >
+            <img 
+              src="/logo.png" 
+              alt="Swasthya Rakshak" 
+              style={{
+                width: '40px',
+                height: '40px',
+                objectFit: 'contain',
+              }}
+            />
+            <div>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1e1b4b' }}>
+                Swasthya Rakshak
+              </h3>
+              <p style={{ margin: 0, fontSize: '11px', color: '#6b7280' }}>AI Medical Diagnosis</p>
+            </div>
+          </motion.div>
+
+          {/* Desktop Menu */}
+          <div style={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
-          }}
-        >
-          <i className={`fas fa-chevron-${sidebarOpen ? 'left' : 'right'}`} style={{ fontSize: '12px' }}></i>
-        </button>
+            gap: '20px',
+          }}>
+            <div style={{
+              display: 'flex',
+              gap: '10px',
+              alignItems: 'center',
+            }}>
+              {navItems.map((item, index) => {
+                const Icon = item.icon;
+                const isActive = window.location.pathname === item.path;
+                return (
+                  <motion.button
+                    key={index}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => navigate(item.path)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '8px 16px',
+                      background: isActive ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : 'transparent',
+                      color: isActive ? 'white' : '#4b5563',
+                      border: 'none',
+                      borderRadius: '12px',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s',
+                      fontWeight: 500,
+                    }}
+                  >
+                    <Icon size={18} />
+                    <span>{item.name}</span>
+                  </motion.button>
+                );
+              })}
+            </div>
 
-        <div style={{ padding: '0 15px' }}>
-          {menuItems.map((item, index) => (
-            <div
-              key={index}
-              onClick={item.action || (() => navigate(item.path))}
+            {/* User Profile */}
+            <motion.div
+              whileHover={{ scale: 1.05 }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                padding: '12px 15px',
-                marginBottom: '5px',
-                borderRadius: '10px',
+                gap: '12px',
+                padding: '5px 12px',
+                background: '#f3f4f6',
+                borderRadius: '50px',
                 cursor: 'pointer',
-                transition: 'all 0.3s',
-                backgroundColor: window.location.pathname === item.path ? 'rgba(255,255,255,0.2)' : 'transparent'
               }}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.2)'}
-              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 
-                window.location.pathname === item.path ? 'rgba(255,255,255,0.2)' : 'transparent'
-              }
+              onClick={() => navigate('/profile')}
             >
-              <i className={item.icon} style={{ width: '24px', fontSize: '18px' }}></i>
-              {sidebarOpen && <span style={{ marginLeft: '10px' }}>{item.name}</span>}
-            </div>
-          ))}
+              <div style={{
+                width: '36px',
+                height: '36px',
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}>
+                <UserRound size={18} color="white" />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: '12px', fontWeight: 500, color: '#1e1b4b' }}>
+                  {localStorage.getItem('username') || 'User'}
+                </span>
+                <span style={{ fontSize: '10px', color: '#6b7280' }}>Patient</span>
+              </div>
+            </motion.div>
+
+            {/* Logout Button */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleLogout}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 16px',
+                background: '#ef4444',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                fontWeight: 500,
+              }}
+            >
+              <LogOut size={18} />
+              <span>Logout</span>
+            </motion.button>
+
+            {/* Mobile Menu Button */}
+            <motion.button
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              style={{
+                display: 'none',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: '8px',
+              }}
+              className="mobile-menu-btn"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </motion.button>
+          </div>
         </div>
 
-        {sidebarOpen && (
-          <div style={{
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
-            padding: '20px',
-            borderTop: '1px solid rgba(255,255,255,0.2)',
-            fontSize: '12px',
-            textAlign: 'center'
-          }}>
-            <i className="fas fa-user-circle" style={{ fontSize: '30px', marginBottom: '5px' }}></i>
-            <div>{localStorage.getItem('username')}</div>
-            <small style={{ opacity: 0.7 }}>Patient Portal</small>
-          </div>
-        )}
-      </div>
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              style={{
+                background: 'white',
+                borderTop: '1px solid #e5e7eb',
+                overflow: 'hidden',
+              }}
+            >
+              <div style={{ padding: '1rem' }}>
+                {navItems.map((item, index) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.button
+                      key={index}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => {
+                        navigate(item.path);
+                        setMobileMenuOpen(false);
+                      }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        width: '100%',
+                        padding: '12px',
+                        background: 'none',
+                        border: 'none',
+                        cursor: 'pointer',
+                        borderRadius: '8px',
+                        marginBottom: '5px',
+                      }}
+                    >
+                      <Icon size={20} color="#667eea" />
+                      <span>{item.name}</span>
+                    </motion.button>
+                  );
+                })}
+                <motion.button
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleLogout}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    width: '100%',
+                    padding: '12px',
+                    background: '#fee2e2',
+                    border: 'none',
+                    cursor: 'pointer',
+                    borderRadius: '8px',
+                    color: '#dc2626',
+                    marginTop: '5px',
+                  }}
+                >
+                  <LogOut size={20} />
+                  <span>Logout</span>
+                </motion.button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.nav>
 
       {/* Main Content */}
       <div style={{
-        marginLeft: sidebarOpen ? '280px' : '80px',
-        transition: 'margin-left 0.3s ease',
-        width: '100%',
-        padding: '20px'
+        maxWidth: '1000px',
+        margin: '0 auto',
+        padding: '2rem',
+        position: 'relative',
+        zIndex: 1,
       }}>
-        {/* Header */}
-        <div style={{
-          background: 'linear-gradient(135deg, #0d6efd 0%, #4285f4 100%)',
-          borderRadius: '15px',
-          padding: '30px',
-          marginBottom: '30px',
-          color: 'white'
-        }}>
-          <h1 style={{ marginBottom: '10px' }}>
-            <i className="fas fa-user-circle me-3"></i>
+        {/* Hero Section */}
+        <motion.section
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          style={{
+            background: 'rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(10px)',
+            borderRadius: '24px',
+            padding: '40px',
+            marginBottom: '30px',
+            textAlign: 'center',
+            color: 'white',
+            border: '1px solid rgba(255,255,255,0.2)',
+          }}
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            style={{ display: 'inline-block', marginBottom: '15px' }}
+          >
+            <UserRound size={48} color="white" />
+          </motion.div>
+          <h1 style={{
+            fontSize: 'clamp(28px, 5vw, 48px)',
+            fontWeight: 'bold',
+            marginBottom: '10px',
+          }}>
             My Profile
           </h1>
-          <p className="lead mb-0">Manage your account information and preferences</p>
-        </div>
+          <p style={{ fontSize: '18px', opacity: 0.9 }}>
+            Manage your account information and preferences
+          </p>
+        </motion.section>
 
         {/* Message */}
-        {message.text && (
-          <div style={{
-            background: message.type === 'success' ? '#d4edda' : '#f8d7da',
-            color: message.type === 'success' ? '#155724' : '#721c24',
-            padding: '12px 20px',
-            borderRadius: '10px',
-            marginBottom: '20px',
-            border: `1px solid ${message.type === 'success' ? '#c3e6cb' : '#f5c6cb'}`
-          }}>
-            {message.text}
-          </div>
-        )}
+        <AnimatePresence>
+          {message.text && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              style={{
+                background: message.type === 'success' ? '#10b981' : '#ef4444',
+                color: 'white',
+                padding: '14px 20px',
+                borderRadius: '16px',
+                marginBottom: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+              }}
+            >
+              {message.type === 'success' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />}
+              {message.text}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Profile Info Card */}
-        <div style={{
-          background: 'white',
-          borderRadius: '15px',
-          padding: '30px',
-          marginBottom: '30px',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-            <h2 style={{ color: '#333', margin: 0 }}>
-              <i className="fas fa-id-card me-2" style={{ color: '#0d6efd' }}></i>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          style={{
+            background: 'white',
+            borderRadius: '24px',
+            padding: '30px',
+            marginBottom: '30px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
+          }}
+        >
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            marginBottom: '25px',
+            flexWrap: 'wrap',
+            gap: '15px'
+          }}>
+            <h2 style={{ 
+              fontSize: '22px', 
+              fontWeight: 'bold', 
+              margin: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              color: '#1f2937'
+            }}>
+              <User size={24} color="#667eea" />
               Personal Information
             </h2>
             {!editing && (
-              <button
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setEditing(true)}
                 style={{
                   padding: '8px 20px',
-                  background: '#0d6efd',
+                  background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
                   color: 'white',
                   border: 'none',
-                  borderRadius: '8px',
-                  cursor: 'pointer'
+                  borderRadius: '40px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontWeight: 500,
                 }}
               >
-                <i className="fas fa-edit me-2"></i>Edit Profile
-              </button>
+                <Edit size={16} />
+                Edit Profile
+              </motion.button>
             )}
           </div>
 
           {editing ? (
-            <form onSubmit={handleUpdateProfile}>
+            <motion.form
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              onSubmit={handleUpdateProfile}
+            >
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#555' }}>
-                  <i className="fas fa-user me-2"></i>Username
+                <label style={{ 
+                  display: 'block', 
+                  marginBottom: '8px', 
+                  fontWeight: 500, 
+                  color: '#4b5563',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  <User size={16} />
+                  Username
                 </label>
                 <input
                   type="text"
@@ -307,17 +604,30 @@ function Profile() {
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   style={{
                     width: '100%',
-                    padding: '12px',
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    fontSize: '16px'
+                    padding: '12px 16px',
+                    border: '2px solid #e5e7eb',
+                    borderRadius: '12px',
+                    fontSize: '16px',
+                    transition: 'all 0.3s',
+                    outline: 'none',
                   }}
+                  onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                  onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
                   required
                 />
               </div>
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#555' }}>
-                  <i className="fas fa-envelope me-2"></i>Email
+              <div style={{ marginBottom: '25px' }}>
+                <label style={{ 
+                  display: 'block', 
+                  marginBottom: '8px', 
+                  fontWeight: 500, 
+                  color: '#4b5563',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}>
+                  <Mail size={16} />
+                  Email
                 </label>
                 <input
                   type="email"
@@ -325,30 +635,43 @@ function Profile() {
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   style={{
                     width: '100%',
-                    padding: '12px',
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    fontSize: '16px'
+                    padding: '12px 16px',
+                    border: '2px solid #e5e7eb',
+                    borderRadius: '12px',
+                    fontSize: '16px',
+                    transition: 'all 0.3s',
+                    outline: 'none',
                   }}
+                  onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                  onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
                   required
                 />
               </div>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button
+              <div style={{ display: 'flex', gap: '12px' }}>
+                <motion.button
                   type="submit"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   style={{
-                    padding: '10px 25px',
-                    background: '#28a745',
+                    padding: '10px 28px',
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
                     color: 'white',
                     border: 'none',
-                    borderRadius: '8px',
-                    cursor: 'pointer'
+                    borderRadius: '40px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontWeight: 500,
                   }}
                 >
-                  <i className="fas fa-save me-2"></i>Save Changes
-                </button>
-                <button
+                  <Save size={16} />
+                  Save Changes
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => {
                     setEditing(false);
                     setFormData({
@@ -357,195 +680,355 @@ function Profile() {
                     });
                   }}
                   style={{
-                    padding: '10px 25px',
-                    background: '#6c757d',
+                    padding: '10px 28px',
+                    background: '#6b7280',
                     color: 'white',
                     border: 'none',
-                    borderRadius: '8px',
-                    cursor: 'pointer'
+                    borderRadius: '40px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontWeight: 500,
                   }}
                 >
+                  <X size={16} />
                   Cancel
-                </button>
+                </motion.button>
               </div>
-            </form>
+            </motion.form>
           ) : (
             <div>
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '20px',
-                marginBottom: '20px'
+                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+                gap: '25px',
               }}>
                 <div>
-                  <label style={{ color: '#888', fontSize: '14px' }}>Username</label>
-                  <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#333' }}>
+                  <label style={{ color: '#9ca3af', fontSize: '13px', fontWeight: 500, marginBottom: '5px', display: 'block' }}>
+                    Username
+                  </label>
+                  <div style={{ 
+                    fontSize: '18px', 
+                    fontWeight: 600, 
+                    color: '#1f2937',
+                    padding: '8px 0',
+                    borderBottom: '2px solid #e5e7eb'
+                  }}>
                     {user?.username}
                   </div>
                 </div>
                 <div>
-                  <label style={{ color: '#888', fontSize: '14px' }}>Email</label>
-                  <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#333' }}>
+                  <label style={{ color: '#9ca3af', fontSize: '13px', fontWeight: 500, marginBottom: '5px', display: 'block' }}>
+                    Email
+                  </label>
+                  <div style={{ 
+                    fontSize: '18px', 
+                    fontWeight: 600, 
+                    color: '#1f2937',
+                    padding: '8px 0',
+                    borderBottom: '2px solid #e5e7eb'
+                  }}>
                     {user?.email}
                   </div>
                 </div>
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
 
-        {/* Stats Card */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-          gap: '20px',
-          marginBottom: '30px'
-        }}>
+        {/* Stats Cards */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+            gap: '20px',
+            marginBottom: '30px',
+          }}
+        >
           <div style={{
             background: 'white',
-            borderRadius: '15px',
+            borderRadius: '20px',
             padding: '25px',
             textAlign: 'center',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
+            boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
           }}>
-            <i className="fas fa-chart-line" style={{ fontSize: '40px', color: '#0d6efd', marginBottom: '15px' }}></i>
-            <h3 style={{ margin: 0, fontSize: '36px', color: '#333' }}>{stats.totalDiagnoses || 0}</h3>
-            <p style={{ color: '#666', marginTop: '10px' }}>Total Diagnoses</p>
+            <div style={{
+              width: '60px',
+              height: '60px',
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 15px',
+            }}>
+              <ChartLine size={28} color="white" />
+            </div>
+            <h3 style={{ margin: 0, fontSize: '36px', fontWeight: 'bold', color: '#1f2937' }}>
+              {stats.totalDiagnoses || 0}
+            </h3>
+            <p style={{ color: '#6b7280', marginTop: '8px' }}>Total Diagnoses</p>
           </div>
+          
           <div style={{
             background: 'white',
-            borderRadius: '15px',
+            borderRadius: '20px',
             padding: '25px',
             textAlign: 'center',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
+            boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
           }}>
-            <i className="fas fa-calendar-alt" style={{ fontSize: '40px', color: '#28a745', marginBottom: '15px' }}></i>
-            <h3 style={{ margin: 0, fontSize: '18px', color: '#333' }}>{formatDate(stats.memberSince)}</h3>
-            <p style={{ color: '#666', marginTop: '10px' }}>Member Since</p>
+            <div style={{
+              width: '60px',
+              height: '60px',
+              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 15px',
+            }}>
+              <Calendar size={28} color="white" />
+            </div>
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1f2937' }}>
+              {formatDate(stats.memberSince)}
+            </h3>
+            <p style={{ color: '#6b7280', marginTop: '8px' }}>Member Since</p>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Change Password Card */}
-        <div style={{
-          background: 'white',
-          borderRadius: '15px',
-          padding: '30px',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-            <h2 style={{ color: '#333', margin: 0 }}>
-              <i className="fas fa-lock me-2" style={{ color: '#dc3545' }}></i>
+        {/* Security Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          style={{
+            background: 'white',
+            borderRadius: '24px',
+            padding: '30px',
+            boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
+          }}
+        >
+          <div style={{ 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            marginBottom: '25px',
+            flexWrap: 'wrap',
+            gap: '15px'
+          }}>
+            <h2 style={{ 
+              fontSize: '22px', 
+              fontWeight: 'bold', 
+              margin: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              color: '#1f2937'
+            }}>
+              <Lock size={24} color="#ef4444" />
               Security
             </h2>
             {!showPasswordForm && (
-              <button
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setShowPasswordForm(true)}
                 style={{
                   padding: '8px 20px',
-                  background: '#dc3545',
+                  background: '#ef4444',
                   color: 'white',
                   border: 'none',
-                  borderRadius: '8px',
-                  cursor: 'pointer'
+                  borderRadius: '40px',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontWeight: 500,
                 }}
               >
-                <i className="fas fa-key me-2"></i>Change Password
-              </button>
+                <Key size={16} />
+                Change Password
+              </motion.button>
             )}
           </div>
 
-          {showPasswordForm && (
-            <form onSubmit={handleChangePassword}>
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#555' }}>
-                  Current Password
-                </label>
-                <input
-                  type="password"
-                  value={passwordData.currentPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    fontSize: '16px'
-                  }}
-                  required
-                />
-              </div>
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#555' }}>
-                  New Password
-                </label>
-                <input
-                  type="password"
-                  value={passwordData.newPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    fontSize: '16px'
-                  }}
-                  required
-                />
-              </div>
-              <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '8px', fontWeight: 'bold', color: '#555' }}>
-                  Confirm New Password
-                </label>
-                <input
-                  type="password"
-                  value={passwordData.confirmPassword}
-                  onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    border: '1px solid #ddd',
-                    borderRadius: '8px',
-                    fontSize: '16px'
-                  }}
-                  required
-                />
-              </div>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button
-                  type="submit"
-                  style={{
-                    padding: '10px 25px',
-                    background: '#dc3545',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '8px',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Update Password
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowPasswordForm(false);
-                    setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-                  }}
-                  style={{
-                    padding: '10px 25px',
-                    background: '#6c757d',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '8px',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
+          <AnimatePresence>
+            {showPasswordForm && (
+              <motion.form
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                onSubmit={handleChangePassword}
+                style={{ overflow: 'hidden' }}
+              >
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ 
+                    display: 'block', 
+                    marginBottom: '8px', 
+                    fontWeight: 500, 
+                    color: '#4b5563' 
+                  }}>
+                    Current Password
+                  </label>
+                  <input
+                    type="password"
+                    value={passwordData.currentPassword}
+                    onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px',
+                      border: '2px solid #e5e7eb',
+                      borderRadius: '12px',
+                      fontSize: '16px',
+                      transition: 'all 0.3s',
+                      outline: 'none',
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                    required
+                  />
+                </div>
+                <div style={{ marginBottom: '20px' }}>
+                  <label style={{ 
+                    display: 'block', 
+                    marginBottom: '8px', 
+                    fontWeight: 500, 
+                    color: '#4b5563' 
+                  }}>
+                    New Password
+                  </label>
+                  <input
+                    type="password"
+                    value={passwordData.newPassword}
+                    onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px',
+                      border: '2px solid #e5e7eb',
+                      borderRadius: '12px',
+                      fontSize: '16px',
+                      transition: 'all 0.3s',
+                      outline: 'none',
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                    required
+                  />
+                </div>
+                <div style={{ marginBottom: '25px' }}>
+                  <label style={{ 
+                    display: 'block', 
+                    marginBottom: '8px', 
+                    fontWeight: 500, 
+                    color: '#4b5563' 
+                  }}>
+                    Confirm New Password
+                  </label>
+                  <input
+                    type="password"
+                    value={passwordData.confirmPassword}
+                    onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                    style={{
+                      width: '100%',
+                      padding: '12px 16px',
+                      border: '2px solid #e5e7eb',
+                      borderRadius: '12px',
+                      fontSize: '16px',
+                      transition: 'all 0.3s',
+                      outline: 'none',
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                    required
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '12px' }}>
+                  <motion.button
+                    type="submit"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    style={{
+                      padding: '10px 28px',
+                      background: '#ef4444',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '40px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      fontWeight: 500,
+                    }}
+                  >
+                    <Lock size={16} />
+                    Update Password
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => {
+                      setShowPasswordForm(false);
+                      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+                    }}
+                    style={{
+                      padding: '10px 28px',
+                      background: '#6b7280',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '40px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      fontWeight: 500,
+                    }}
+                  >
+                    <X size={16} />
+                    Cancel
+                  </motion.button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </motion.div>
       </div>
+
+      {/* Footer */}
+      <motion.footer
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5 }}
+        style={{
+          textAlign: 'center',
+          marginTop: '40px',
+          padding: '20px',
+          color: 'rgba(255,255,255,0.8)',
+          fontSize: '14px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+          <Heart size={14} />
+          <span>© 2026 Swasthya Rakshak - AI Medical Diagnosis System</span>
+          <Shield size={14} />
+        </div>
+      </motion.footer>
+
+      <style>{`
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+          .mobile-menu-btn {
+            display: block !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import DiagnosisPage from './pages/DiagnosisPage';
 import About from './pages/About';
 import History from './pages/History';
 import Profile from './pages/Profile';
+import Blog from './pages/Blog';  // Add this import
 
 const isAuthenticated = () => {
   return localStorage.getItem('token') !== null;
@@ -39,6 +40,11 @@ function App() {
         <Route path="/about" element={
           <PrivateRoute>
             <About />
+          </PrivateRoute>
+        } />
+        <Route path="/blog" element={
+          <PrivateRoute>
+            <Blog />
           </PrivateRoute>
         } />
         <Route path="/" element={<Navigate to="/login" />} />
