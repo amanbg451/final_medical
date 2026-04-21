@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Microscope,
   UserRound,
   Calendar,
   User,
@@ -26,9 +25,14 @@ import {
   Shield,
   Menu,
   X,
-  Home,
   FileText,
-  Settings,
+  ChevronDown,
+  ChevronRight,
+  Pill,
+  Utensils,
+  Lightbulb,
+  ShieldAlert,
+  BookOpen,
 } from "lucide-react";
 import axios from "axios";
 
@@ -45,6 +49,18 @@ function DiagnosisPage() {
   const [showResults, setShowResults] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notification, setNotification] = useState(null);
+  const [symptomsLoading, setSymptomsLoading] = useState(true);
+  const [expandedOther, setExpandedOther] = useState({});
+  
+  // Search states
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredSymptoms, setFilteredSymptoms] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  
+  const searchInputRef = useRef(null);
+  const suggestionsRef = useRef(null);
+  
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -58,14 +74,6 @@ function DiagnosisPage() {
         from { transform: rotate(0deg); }
         to { transform: rotate(360deg); }
       }
-      @keyframes fadeInUp {
-        from { transform: translateY(30px); opacity: 0; }
-        to { transform: translateY(0); opacity: 1; }
-      }
-      @keyframes glow {
-        0%, 100% { box-shadow: 0 0 5px rgba(102, 126, 234, 0.5); }
-        50% { box-shadow: 0 0 20px rgba(102, 126, 234, 0.8); }
-      }
       .custom-scrollbar::-webkit-scrollbar {
         width: 8px;
       }
@@ -75,34 +83,127 @@ function DiagnosisPage() {
       }
       .custom-scrollbar::-webkit-scrollbar-thumb {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 10px;
+        borderRadius: 10px;
       }
     `;
     document.head.appendChild(style);
 
-    const symptomsList = [
-      "fever",
-      "cough",
-      "headache",
-      "fatigue",
-      "nausea",
-      "chest pain",
-      "shortness of breath",
-      "dizziness",
-      "sore throat",
-      "body ache",
-      "runny nose",
-      "vomiting",
-      "abdominal pain",
-      "diarrhea",
-      "rash",
-      "joint pain",
-    ];
-    setAllSymptoms(symptomsList);
-    if (symptomsList.length > 0) setSelectedSymptom(symptomsList[0]);
+    fetchSymptomsFromBackend();
 
     return () => document.head.removeChild(style);
   }, []);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        searchInputRef.current &&
+        !searchInputRef.current.contains(event.target) &&
+        suggestionsRef.current &&
+        !suggestionsRef.current.contains(event.target)
+      ) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const fetchSymptomsFromBackend = async () => {
+    setSymptomsLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.get("http://localhost:5000/api/symptoms", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      
+      if (response.data.symptoms && response.data.symptoms.length > 0) {
+        setAllSymptoms(response.data.symptoms);
+        setSelectedSymptom(response.data.symptoms[0]);
+        setSearchTerm(response.data.symptoms[0]);
+        showNotification(`Loaded ${response.data.symptoms.length} symptoms from database`, "success");
+      } else {
+        const fallbackSymptoms = [
+          "fever", "cough", "headache", "fatigue", "nausea",
+          "chest pain", "shortness of breath", "dizziness",
+          "sore throat", "body ache", "runny nose", "vomiting",
+          "abdominal pain", "diarrhea", "rash", "joint pain",
+        ];
+        setAllSymptoms(fallbackSymptoms);
+        setSelectedSymptom(fallbackSymptoms[0]);
+        setSearchTerm(fallbackSymptoms[0]);
+      }
+    } catch (error) {
+      console.error("Error fetching symptoms:", error);
+      const fallbackSymptoms = [
+        "fever", "cough", "headache", "fatigue", "nausea",
+        "chest pain", "shortness of breath", "dizziness",
+        "sore throat", "body ache", "runny nose", "vomiting",
+        "abdominal pain", "diarrhea", "rash", "joint pain",
+      ];
+      setAllSymptoms(fallbackSymptoms);
+      setSelectedSymptom(fallbackSymptoms[0]);
+      setSearchTerm(fallbackSymptoms[0]);
+      showNotification("Using default symptoms list. Backend connection issue.", "error");
+    } finally {
+      setSymptomsLoading(false);
+    }
+  };
+
+  const filterSymptoms = (term) => {
+    if (!term.trim()) {
+      return allSymptoms;
+    }
+    const lowerTerm = term.toLowerCase();
+    return allSymptoms.filter(symptom => 
+      symptom.toLowerCase().startsWith(lowerTerm)
+    );
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setSearchTerm(value);
+    const filtered = filterSymptoms(value);
+    setFilteredSymptoms(filtered);
+    setShowSuggestions(true);
+    setHighlightedIndex(-1);
+    
+    const exactMatch = allSymptoms.find(s => s.toLowerCase() === value.toLowerCase());
+    if (exactMatch) {
+      setSelectedSymptom(exactMatch);
+    } else {
+      setSelectedSymptom("");
+    }
+  };
+
+  const handleSelectSymptom = (symptom) => {
+    setSearchTerm(symptom);
+    setSelectedSymptom(symptom);
+    setShowSuggestions(false);
+    setFilteredSymptoms([]);
+    if (searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (!showSuggestions || filteredSymptoms.length === 0) return;
+    
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setHighlightedIndex((prev) => 
+        prev < filteredSymptoms.length - 1 ? prev + 1 : prev
+      );
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlightedIndex((prev) => (prev > 0 ? prev - 1 : -1));
+    } else if (e.key === "Enter" && highlightedIndex >= 0) {
+      e.preventDefault();
+      handleSelectSymptom(filteredSymptoms[highlightedIndex]);
+    } else if (e.key === "Escape") {
+      setShowSuggestions(false);
+    }
+  };
 
   const showNotification = (message, type = "success") => {
     setNotification({ message, type });
@@ -136,6 +237,13 @@ function DiagnosisPage() {
     }
   };
 
+  const toggleOtherPossibility = (index) => {
+    setExpandedOther(prev => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -154,6 +262,7 @@ function DiagnosisPage() {
 
     setLoading(true);
     setShowResults(false);
+    setExpandedOther({});
 
     const symptomLines = symptomText.split("\n");
     const symptomList = symptomLines.map((line) => {
@@ -172,7 +281,7 @@ function DiagnosisPage() {
         },
         {
           headers: { Authorization: `Bearer ${token}` },
-        },
+        }
       );
       setPrediction(response.data.prediction);
       setShowResults(true);
@@ -181,7 +290,7 @@ function DiagnosisPage() {
       console.error("Prediction error:", error);
       showNotification(
         "Error making prediction. Please make sure Flask backend is running on port 5000",
-        "error",
+        "error"
       );
     } finally {
       setLoading(false);
@@ -189,13 +298,105 @@ function DiagnosisPage() {
   };
 
   const navItems = [
-    // { name: 'Dashboard', icon: Home, path: '/dashboard' },
     { name: "New Diagnosis", icon: Stethoscope, path: "/diagnosis" },
     { name: "History", icon: History, path: "/history" },
     { name: "Profile", icon: User, path: "/profile" },
     { name: "About", icon: Info, path: "/about" },
-    { name: 'Blog', icon: FileText, path: '/blog' },
+    { name: "Blog", icon: FileText, path: "/blog" },
   ];
+
+  // Component for displaying disease details (reused for main and other possibilities)
+  const DiseaseDetails = ({ details, title }) => (
+    <div style={{ marginTop: "15px" }}>
+      {/* Description */}
+      <div style={{
+        marginBottom: "15px",
+        padding: "12px",
+        background: "#f9fafb",
+        borderRadius: "10px",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+          <BookOpen size={16} color="#667eea" />
+          <strong style={{ color: "#1f2937" }}>Description:</strong>
+        </div>
+        <p style={{ margin: 0, color: "#4b5563", fontSize: "14px", lineHeight: "1.5" }}>
+          {details.description || "No description available."}
+        </p>
+      </div>
+
+      {/* Medications */}
+      <div style={{
+        marginBottom: "15px",
+        padding: "12px",
+        background: "#f9fafb",
+        borderRadius: "10px",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+          <Pill size={16} color="#10b981" />
+          <strong style={{ color: "#1f2937" }}>Medications:</strong>
+        </div>
+        <p style={{ margin: 0, color: "#4b5563", fontSize: "14px", lineHeight: "1.5" }}>
+          {details.medications || "No medication information available."}
+        </p>
+      </div>
+
+      {/* Diet Recommendations */}
+      <div style={{
+        marginBottom: "15px",
+        padding: "12px",
+        background: "#f9fafb",
+        borderRadius: "10px",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+          <Utensils size={16} color="#f59e0b" />
+          <strong style={{ color: "#1f2937" }}>Diet Recommendations:</strong>
+        </div>
+        <p style={{ margin: 0, color: "#4b5563", fontSize: "14px", lineHeight: "1.5" }}>
+          {details.diets || "No diet recommendations available."}
+        </p>
+      </div>
+
+      {/* Precautions */}
+      <div style={{
+        marginBottom: "15px",
+        padding: "12px",
+        background: "#f9fafb",
+        borderRadius: "10px",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+          <ShieldAlert size={16} color="#ef4444" />
+          <strong style={{ color: "#1f2937" }}>Precautions:</strong>
+        </div>
+        {details.precautions && details.precautions.length > 0 ? (
+          <ul style={{ margin: 0, color: "#4b5563", fontSize: "14px", paddingLeft: "20px" }}>
+            {details.precautions.map((precaution, idx) => (
+              <li key={idx} style={{ marginBottom: "5px" }}>{precaution}</li>
+            ))}
+          </ul>
+        ) : (
+          <p style={{ margin: 0, color: "#4b5563", fontSize: "14px" }}>
+            Consult a healthcare professional for proper guidance.
+          </p>
+        )}
+      </div>
+
+      {/* Additional Advice */}
+      <div style={{
+        marginBottom: "10px",
+        padding: "12px",
+        background: "#f9fafb",
+        borderRadius: "10px",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+          <Lightbulb size={16} color="#8b5cf6" />
+          <strong style={{ color: "#1f2937" }}>Additional Advice:</strong>
+        </div>
+        <p style={{ margin: 0, color: "#4b5563", fontSize: "14px", lineHeight: "1.5" }}>
+          {details.advice || "No additional advice available."}
+        </p>
+      </div>
+    </div>
+  );
 
   return (
     <div
@@ -267,8 +468,8 @@ function DiagnosisPage() {
                 notification.type === "success"
                   ? "#10b981"
                   : notification.type === "error"
-                    ? "#ef4444"
-                    : "#3b82f6",
+                  ? "#ef4444"
+                  : "#3b82f6",
               color: "white",
               padding: "12px 24px",
               borderRadius: "12px",
@@ -391,9 +592,7 @@ function DiagnosisPage() {
                     }}
                   >
                     <Icon size={18} />
-                    <span style={{ display: "flex", alignItems: "center" }}>
-                      {item.name}
-                    </span>
+                    <span>{item.name}</span>
                   </motion.button>
                 );
               })}
@@ -782,7 +981,7 @@ function DiagnosisPage() {
                       marginBottom: "20px",
                     }}
                   >
-                    <div>
+                    <div style={{ position: "relative" }}>
                       <label
                         style={{
                           display: "block",
@@ -795,27 +994,114 @@ function DiagnosisPage() {
                         }}
                       >
                         <Search size={16} />
-                        Select Symptom
+                        Search & Select Symptom
                       </label>
-                      <select
-                        value={selectedSymptom}
-                        onChange={(e) => setSelectedSymptom(e.target.value)}
-                        style={{
-                          width: "100%",
-                          padding: "12px",
-                          border: "2px solid #86efac",
-                          borderRadius: "12px",
-                          fontSize: "16px",
-                          outline: "none",
-                          background: "white",
-                        }}
-                      >
-                        {allSymptoms.map((s, idx) => (
-                          <option key={idx} value={s}>
-                            {s.charAt(0).toUpperCase() + s.slice(1)}
-                          </option>
-                        ))}
-                      </select>
+                      {symptomsLoading ? (
+                        <div
+                          style={{
+                            padding: "12px",
+                            textAlign: "center",
+                            color: "#166534",
+                          }}
+                        >
+                          Loading symptoms...
+                        </div>
+                      ) : (
+                        <>
+                          <div style={{ position: "relative" }}>
+                            <input
+                              ref={searchInputRef}
+                              type="text"
+                              value={searchTerm}
+                              onChange={handleSearchChange}
+                              onKeyDown={handleKeyDown}
+                              onFocus={() => {
+                                const filtered = filterSymptoms(searchTerm);
+                                setFilteredSymptoms(filtered);
+                                setShowSuggestions(true);
+                              }}
+                              placeholder="Type to search symptoms..."
+                              style={{
+                                width: "100%",
+                                padding: "12px 35px 12px 12px",
+                                border: "2px solid #86efac",
+                                borderRadius: "12px",
+                                fontSize: "16px",
+                                outline: "none",
+                                background: "white",
+                              }}
+                            />
+                            <ChevronDown
+                              size={18}
+                              style={{
+                                position: "absolute",
+                                right: "12px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                color: "#86efac",
+                                pointerEvents: "none",
+                              }}
+                            />
+                          </div>
+                          
+                          {showSuggestions && filteredSymptoms.length > 0 && (
+                            <div
+                              ref={suggestionsRef}
+                              style={{
+                                position: "absolute",
+                                top: "100%",
+                                left: 0,
+                                right: 0,
+                                maxHeight: "300px",
+                                overflowY: "auto",
+                                background: "white",
+                                border: "2px solid #86efac",
+                                borderTop: "none",
+                                borderRadius: "0 0 12px 12px",
+                                zIndex: 100,
+                                boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                              }}
+                            >
+                              {filteredSymptoms.map((symptom, idx) => (
+                                <div
+                                  key={idx}
+                                  onClick={() => handleSelectSymptom(symptom)}
+                                  onMouseEnter={() => setHighlightedIndex(idx)}
+                                  style={{
+                                    padding: "10px 12px",
+                                    cursor: "pointer",
+                                    background: highlightedIndex === idx ? "#e0e7ff" : "white",
+                                    borderBottom: "1px solid #f0f0f0",
+                                    transition: "background 0.2s",
+                                  }}
+                                >
+                                  {symptom.charAt(0).toUpperCase() + symptom.slice(1)}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          
+                          {showSuggestions && searchTerm && filteredSymptoms.length === 0 && (
+                            <div
+                              style={{
+                                position: "absolute",
+                                top: "100%",
+                                left: 0,
+                                right: 0,
+                                padding: "10px 12px",
+                                background: "white",
+                                border: "2px solid #86efac",
+                                borderTop: "none",
+                                borderRadius: "0 0 12px 12px",
+                                color: "#999",
+                                textAlign: "center",
+                              }}
+                            >
+                              No symptoms found matching "{searchTerm}"
+                            </div>
+                          )}
+                        </>
+                      )}
                     </div>
 
                     <div>
@@ -1056,7 +1342,7 @@ function DiagnosisPage() {
                 </motion.div>
               </form>
 
-              {/* Results Section */}
+              {/* Results Section with Disease Details */}
               <AnimatePresence>
                 {showResults && prediction && (
                   <motion.div
@@ -1076,6 +1362,7 @@ function DiagnosisPage() {
                         boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
                       }}
                     >
+                      {/* Header */}
                       <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
@@ -1116,6 +1403,7 @@ function DiagnosisPage() {
                         </h4>
                       </motion.div>
 
+                      {/* Main Disease Section */}
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -1131,7 +1419,7 @@ function DiagnosisPage() {
                       >
                         <h2
                           style={{
-                            fontSize: "36px",
+                            fontSize: "32px",
                             fontWeight: "bold",
                             background:
                               "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
@@ -1148,18 +1436,11 @@ function DiagnosisPage() {
                             alignItems: "center",
                             justifyContent: "center",
                             gap: "10px",
-                            fontSize: "20px",
+                            fontSize: "18px",
                           }}
                         >
                           <span style={{ color: "#4b5563" }}>Confidence:</span>
-                          <motion.span
-                            initial={{ scale: 0 }}
-                            animate={{ scale: 1 }}
-                            transition={{
-                              delay: 0.4,
-                              type: "spring",
-                              stiffness: 200,
-                            }}
+                          <span
                             style={{
                               fontWeight: "bold",
                               color: "#16a34a",
@@ -1168,12 +1449,24 @@ function DiagnosisPage() {
                               gap: "5px",
                             }}
                           >
-                            <TrendingUp size={24} />
+                            <TrendingUp size={20} />
                             {prediction.confidence}%
-                          </motion.span>
+                          </span>
                         </div>
                       </motion.div>
 
+                      {/* Main Disease Details */}
+                      <DiseaseDetails 
+                        details={{
+                          description: prediction.description,
+                          medications: prediction.medications,
+                          diets: prediction.diets,
+                          precautions: prediction.precautions,
+                          advice: prediction.advice
+                        }} 
+                      />
+
+                      {/* Other Possibilities Section */}
                       {prediction.all_predictions &&
                         prediction.all_predictions.length > 1 && (
                           <motion.div
@@ -1183,7 +1476,7 @@ function DiagnosisPage() {
                           >
                             <hr
                               style={{
-                                margin: "20px 0",
+                                margin: "25px 0 20px 0",
                                 borderColor: "#86efac",
                               }}
                             />
@@ -1193,60 +1486,124 @@ function DiagnosisPage() {
                                 fontWeight: "bold",
                                 color: "#166534",
                                 marginBottom: "15px",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "8px",
                               }}
                             >
+                              <ChevronRight size={18} />
                               Other Possibilities:
                             </h5>
                             <div
                               style={{
-                                display: "grid",
-                                gridTemplateColumns:
-                                  "repeat(auto-fit, minmax(250px, 1fr))",
-                                gap: "10px",
+                                display: "flex",
+                                flexDirection: "column",
+                                gap: "12px",
                               }}
                             >
                               {prediction.all_predictions
                                 .slice(1)
-                                .map((p, idx) => (
-                                  <motion.div
-                                    key={idx}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: 0.6 + idx * 0.1 }}
-                                    whileHover={{ scale: 1.02 }}
-                                    style={{
-                                      display: "flex",
-                                      justifyContent: "space-between",
-                                      alignItems: "center",
-                                      background: "white",
-                                      padding: "12px 16px",
-                                      borderRadius: "10px",
-                                      boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
-                                    }}
-                                  >
-                                    <span
+                                .map((p, idx) => {
+                                  const isExpanded = expandedOther[idx];
+                                  return (
+                                    <motion.div
+                                      key={idx}
+                                      initial={{ opacity: 0, x: -20 }}
+                                      animate={{ opacity: 1, x: 0 }}
+                                      transition={{ delay: 0.6 + idx * 0.1 }}
                                       style={{
-                                        fontWeight: 500,
-                                        color: "#374151",
+                                        background: "white",
+                                        borderRadius: "12px",
+                                        overflow: "hidden",
+                                        boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
                                       }}
                                     >
-                                      {p.disease}
-                                    </span>
-                                    <span
-                                      style={{
-                                        background:
-                                          "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-                                        color: "white",
-                                        padding: "4px 12px",
-                                        borderRadius: "20px",
-                                        fontWeight: "bold",
-                                        fontSize: "14px",
-                                      }}
-                                    >
-                                      {p.confidence}%
-                                    </span>
-                                  </motion.div>
-                                ))}
+                                      {/* Clickable header */}
+                                      <div
+                                        onClick={() => toggleOtherPossibility(idx)}
+                                        style={{
+                                          display: "flex",
+                                          justifyContent: "space-between",
+                                          alignItems: "center",
+                                          padding: "15px 20px",
+                                          cursor: "pointer",
+                                          background: isExpanded ? "#f0fdf4" : "white",
+                                          transition: "background 0.2s",
+                                          borderBottom: isExpanded ? "1px solid #86efac" : "none",
+                                        }}
+                                        onMouseEnter={(e) => {
+                                          if (!isExpanded) e.currentTarget.style.background = "#f9fafb";
+                                        }}
+                                        onMouseLeave={(e) => {
+                                          if (!isExpanded) e.currentTarget.style.background = "white";
+                                        }}
+                                      >
+                                        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                                          <div style={{
+                                            width: "32px",
+                                            height: "32px",
+                                            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                                            borderRadius: "50%",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                          }}>
+                                            <span style={{ color: "white", fontSize: "12px", fontWeight: "bold" }}>
+                                              {idx + 2}
+                                            </span>
+                                          </div>
+                                          <div>
+                                            <strong style={{ color: "#1f2937", fontSize: "16px" }}>
+                                              {p.disease}
+                                            </strong>
+                                            <span style={{
+                                              marginLeft: "10px",
+                                              background: "#e0e7ff",
+                                              color: "#4b5563",
+                                              padding: "2px 8px",
+                                              borderRadius: "20px",
+                                              fontSize: "12px",
+                                              fontWeight: "bold",
+                                            }}>
+                                              {p.confidence}% confidence
+                                            </span>
+                                          </div>
+                                        </div>
+                                        <motion.div
+                                          animate={{ rotate: isExpanded ? 90 : 0 }}
+                                          transition={{ duration: 0.2 }}
+                                        >
+                                          <ChevronRight size={18} color="#9ca3af" />
+                                        </motion.div>
+                                      </div>
+                                      
+                                      {/* Expandable details */}
+                                      <AnimatePresence>
+                                        {isExpanded && (
+                                          <motion.div
+                                            initial={{ opacity: 0, height: 0 }}
+                                            animate={{ opacity: 1, height: "auto" }}
+                                            exit={{ opacity: 0, height: 0 }}
+                                            transition={{ duration: 0.3 }}
+                                            style={{ overflow: "hidden" }}
+                                          >
+                                            <div style={{ padding: "20px", background: "#fafcff" }}>
+                                              <DiseaseDetails 
+                                                details={{
+                                                  description: p.description || "No description available for this disease.",
+                                                  medications: p.medications || "No medication information available.",
+                                                  diets: p.diets || "No diet recommendations available.",
+                                                  precautions: p.precautions || [],
+                                                  advice: p.advice || "No additional advice available."
+                                                }} 
+                                              />
+                                            </div>
+                                          </motion.div>
+                                        )}
+                                      </AnimatePresence>
+                                    </motion.div>
+                                  );
+                                })}
                             </div>
                           </motion.div>
                         )}
@@ -1290,9 +1647,6 @@ function DiagnosisPage() {
         @media (max-width: 768px) {
           .mobile-menu-btn {
             display: block !important;
-          }
-          .desktop-menu {
-            display: none !important;
           }
         }
       `}</style>

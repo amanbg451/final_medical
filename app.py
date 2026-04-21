@@ -8,6 +8,7 @@ from data.loader import load_knowledge_base
 from pymongo import MongoClient
 from datetime import datetime, timedelta
 import os
+import csv
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -36,6 +37,60 @@ diseases, emergency_symptoms, disease_details = load_knowledge_base()
 all_symptoms = sorted({
     s for d in diseases for s in d["symptoms"]
 })
+
+# ==================================================
+# LOAD DISEASE DETAILS FROM CSV FILES
+# ==================================================
+
+def load_disease_info():
+    """Load disease details from disease_info.csv"""
+    disease_info = {}
+    info_path = os.path.join(os.path.dirname(__file__), 'data', 'disease_info.csv')
+    
+    try:
+        with open(info_path, 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                disease_name = row.get('Disease', '').strip()
+                if disease_name:
+                    disease_info[disease_name] = {
+                        'description': row.get('Description', 'No description available').strip(),
+                        'medications': row.get('Medications', 'No medication information available').strip(),
+                        'diets': row.get('Diets', 'No diet recommendations available').strip(),
+                        'advice': row.get('Advice', 'No additional advice available').strip()
+                    }
+        print(f"✅ Loaded {len(disease_info)} disease info records from disease_info.csv")
+    except Exception as e:
+        print(f"⚠️ Error loading disease_info.csv: {e}")
+        print(f"   Path tried: {info_path}")
+    
+    return disease_info
+
+def load_disease_precautions():
+    """Load disease precautions from disease_precautions.csv"""
+    disease_precautions = {}
+    precautions_path = os.path.join(os.path.dirname(__file__), 'data', 'disease_precautions.csv')
+    
+    try:
+        with open(precautions_path, 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                disease_name = row.get('Disease', '').strip()
+                precaution = row.get('Precaution', '').strip()
+                if disease_name and precaution:
+                    if disease_name not in disease_precautions:
+                        disease_precautions[disease_name] = []
+                    disease_precautions[disease_name].append(precaution)
+        print(f"✅ Loaded precautions for {len(disease_precautions)} diseases from disease_precautions.csv")
+    except Exception as e:
+        print(f"⚠️ Error loading disease_precautions.csv: {e}")
+        print(f"   Path tried: {precautions_path}")
+    
+    return disease_precautions
+
+# Load disease details
+disease_info = load_disease_info()
+disease_precautions = load_disease_precautions()
 
 # ==================================================
 # EXISTING WEB ROUTES (Flask Templates)
@@ -201,12 +256,26 @@ def api_predict():
         results = predict_disease(profile)
         top_results = sorted([(d, s) for d, s in results if s > 0], key=lambda x: x[1], reverse=True)[:3]
         
+        # Get the top disease name
+        top_disease = top_results[0][0] if top_results else "Unknown"
+        top_confidence = top_results[0][1] if top_results else 0
+        
+        # Get detailed information from CSV files
+        details = disease_info.get(top_disease, {})
+        precautions = disease_precautions.get(top_disease, [])
+        
         prediction_result = {
-            "top_disease": top_results[0][0] if top_results else "Unknown",
-            "confidence": top_results[0][1] if top_results else 0,
-            "all_predictions": [{"disease": d, "confidence": c} for d, c in top_results]
+            "top_disease": top_disease,
+            "confidence": top_confidence,
+            "all_predictions": [{"disease": d, "confidence": c} for d, c in top_results],
+            "description": details.get('description', 'No detailed description available for this disease.'),
+            "medications": details.get('medications', 'No medication information available.'),
+            "diets": details.get('diets', 'No diet recommendations available.'),
+            "advice": details.get('advice', 'No additional advice available.'),
+            "precautions": precautions if precautions else ['Consult a healthcare professional for proper guidance.']
         }
         
+        # Save to history
         history_entry = {
             'username': current_user,
             'symptoms': symptoms_list,
@@ -228,6 +297,7 @@ def api_predict():
         }), 200
     
     except Exception as e:
+        print(f"Error in api_predict: {e}")
         return jsonify({'error': str(e)}), 500
 
 @app.route('/api/history', methods=['GET'])
@@ -319,5 +389,22 @@ def change_password():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/symptoms', methods=['GET'])
+@jwt_required()
+def get_symptoms():
+    """Fetch all unique symptoms from the knowledge base for React frontend"""
+    try:
+        return jsonify({'symptoms': all_symptoms}), 200
+    except Exception as e:
+        print(f"Error fetching symptoms: {e}")
+        return jsonify({'error': 'Failed to fetch symptoms'}), 500
+
 if __name__ == "__main__":
+    print("=" * 50)
+    print("🚀 Starting Swasthya Rakshak Backend Server")
+    print("=" * 50)
+    print(f"📊 Loaded {len(all_symptoms)} unique symptoms")
+    print(f"📋 Loaded {len(disease_info)} disease info records")
+    print(f"🛡️ Loaded precautions for {len(disease_precautions)} diseases")
+    print("=" * 50)
     app.run(debug=True, port=5000)
