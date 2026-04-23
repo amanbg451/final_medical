@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -27,6 +27,208 @@ function About() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expandedSteps, setExpandedSteps] = useState({});
   const navigate = useNavigate();
+
+  useEffect(() => {
+    // Add responsive styles
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      
+      /* Responsive Styles */
+      @media (max-width: 1024px) {
+        .navbar-container {
+          padding: 1rem !important;
+        }
+        .main-content {
+          padding: 1rem !important;
+        }
+        .hero-section {
+          padding: 40px 20px !important;
+        }
+        .hero-title {
+          font-size: clamp(28px, 4vw, 42px) !important;
+        }
+        .hero-subtitle {
+          font-size: 16px !important;
+        }
+        .features-grid {
+          gap: 20px !important;
+        }
+        .feature-card {
+          padding: 25px !important;
+        }
+      }
+      
+      @media (max-width: 768px) {
+        .mobile-menu-btn {
+          display: block !important;
+        }
+        .desktop-menu {
+          display: none !important;
+        }
+        .navbar-logo-text h3 {
+          font-size: 14px !important;
+        }
+        .navbar-logo-text p {
+          font-size: 9px !important;
+        }
+        .logo-image {
+          width: 40px !important;
+          height: 40px !important;
+        }
+        .hero-section {
+          padding: 30px 20px !important;
+          margin-bottom: 30px !important;
+        }
+        .hero-icon svg {
+          width: 48px !important;
+          height: 48px !important;
+        }
+        .hero-title {
+          font-size: 24px !important;
+        }
+        .hero-subtitle {
+          font-size: 14px !important;
+        }
+        .section-title {
+          font-size: 24px !important;
+          margin-bottom: 30px !important;
+        }
+        .features-grid {
+          grid-template-columns: 1fr !important;
+          gap: 20px !important;
+        }
+        .feature-card {
+          padding: 20px !important;
+        }
+        .feature-icon {
+          width: 60px !important;
+          height: 60px !important;
+        }
+        .feature-icon svg {
+          width: 28px !important;
+          height: 28px !important;
+        }
+        .feature-title {
+          font-size: 18px !important;
+        }
+        .steps-container {
+          gap: 12px !important;
+        }
+        .step-header {
+          padding: 15px 20px !important;
+        }
+        .step-icon {
+          width: 40px !important;
+          height: 40px !important;
+        }
+        .step-icon svg {
+          width: 20px !important;
+          height: 20px !important;
+        }
+        .step-title {
+          font-size: 16px !important;
+        }
+        .step-number {
+          font-size: 12px !important;
+        }
+        .step-content {
+          padding: 0 20px 20px 70px !important;
+        }
+        .vision-mission-grid {
+          grid-template-columns: 1fr !important;
+          gap: 20px !important;
+        }
+        .footer-text {
+          font-size: 11px !important;
+        }
+      }
+      
+      @media (max-width: 480px) {
+        .main-content {
+          padding: 0.75rem !important;
+        }
+        .hero-section {
+          padding: 20px 15px !important;
+          margin-bottom: 20px !important;
+        }
+        .hero-icon svg {
+          width: 36px !important;
+          height: 36px !important;
+        }
+        .hero-title {
+          font-size: 20px !important;
+        }
+        .hero-subtitle {
+          font-size: 12px !important;
+        }
+        .get-started-btn {
+          padding: 10px 24px !important;
+          font-size: 14px !important;
+        }
+        .section-title {
+          font-size: 20px !important;
+          margin-bottom: 20px !important;
+        }
+        .feature-card {
+          padding: 15px !important;
+        }
+        .feature-icon {
+          width: 50px !important;
+          height: 50px !important;
+        }
+        .feature-icon svg {
+          width: 24px !important;
+          height: 24px !important;
+        }
+        .feature-title {
+          font-size: 16px !important;
+        }
+        .feature-description {
+          font-size: 13px !important;
+        }
+        .step-header {
+          padding: 12px 15px !important;
+        }
+        .step-icon {
+          width: 36px !important;
+          height: 36px !important;
+        }
+        .step-title {
+          font-size: 14px !important;
+        }
+        .step-number {
+          font-size: 10px !important;
+        }
+        .step-content {
+          padding: 0 15px 15px 55px !important;
+          font-size: 13px !important;
+        }
+        .vision-card {
+          padding: 20px !important;
+        }
+        .vision-icon {
+          width: 50px !important;
+          height: 50px !important;
+        }
+        .vision-title {
+          font-size: 20px !important;
+        }
+        .vision-text {
+          font-size: 13px !important;
+        }
+        .footer {
+          padding: 15px !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    return () => document.head.removeChild(style);
+  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -105,8 +307,8 @@ function About() {
             position: 'absolute',
             top: '-20%',
             right: '-10%',
-            width: '500px',
-            height: '500px',
+            width: 'min(500px, 80vw)',
+            height: 'min(500px, 80vw)',
             background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
           }}
@@ -121,8 +323,8 @@ function About() {
             position: 'absolute',
             bottom: '-20%',
             left: '-10%',
-            width: '400px',
-            height: '400px',
+            width: 'min(400px, 70vw)',
+            height: 'min(400px, 70vw)',
             background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
           }}
@@ -148,15 +350,18 @@ function About() {
           boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
         }}
       >
-        <div style={{
-          maxWidth: '1400px',
-          margin: '0 auto',
-          padding: '1rem 2rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-        }}>
+        <div
+          className="navbar-container"
+          style={{
+            maxWidth: '1400px',
+            margin: '0 auto',
+            padding: '1rem 2rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+          }}
+        >
           {/* Logo */}
           <motion.div
             whileHover={{ scale: 1.05 }}
@@ -169,6 +374,7 @@ function About() {
             onClick={() => navigate('/diagnosis')}
           >
             <img 
+              className="logo-image"
               src="/logo.png" 
               alt="Swasthya Rakshak" 
               style={{
@@ -177,7 +383,7 @@ function About() {
                 objectFit: 'contain',
               }}
             />
-            <div>
+            <div className="navbar-logo-text">
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1e1b4b' }}>
                 Swasthya Rakshak
               </h3>
@@ -191,11 +397,15 @@ function About() {
             alignItems: 'center',
             gap: '20px',
           }}>
-            <div style={{
-              display: 'flex',
-              gap: '10px',
-              alignItems: 'center',
-            }}>
+            <div
+              className="desktop-menu"
+              style={{
+                display: 'flex',
+                gap: '10px',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
               {navItems.map((item, index) => {
                 const Icon = item.icon;
                 const isActive = window.location.pathname === item.path;
@@ -368,18 +578,22 @@ function About() {
       </motion.nav>
 
       {/* Main Content */}
-      <div style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
-        padding: '2rem',
-        position: 'relative',
-        zIndex: 1,
-      }}>
+      <div
+        className="main-content"
+        style={{
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: '2rem',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
         {/* Hero Section */}
         <motion.section
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
+          className="hero-section"
           style={{
             background: 'rgba(255, 255, 255, 0.1)',
             backdropFilter: 'blur(10px)',
@@ -392,6 +606,7 @@ function About() {
           }}
         >
           <motion.div
+            className="hero-icon"
             animate={{ 
               rotate: 360,
               scale: [1, 1.1, 1]
@@ -401,17 +616,21 @@ function About() {
           >
             <Brain size={64} color="white" />
           </motion.div>
-          <h1 style={{
-            fontSize: 'clamp(32px, 5vw, 56px)',
-            fontWeight: 'bold',
-            marginBottom: '15px',
-          }}>
+          <h1
+            className="hero-title"
+            style={{
+              fontSize: 'clamp(32px, 5vw, 56px)',
+              fontWeight: 'bold',
+              marginBottom: '15px',
+            }}
+          >
             About Swasthya Rakshak
           </h1>
-          <p style={{ fontSize: '20px', opacity: 0.95, maxWidth: '700px', margin: '0 auto' }}>
+          <p className="hero-subtitle" style={{ fontSize: '20px', opacity: 0.95, maxWidth: '700px', margin: '0 auto' }}>
             Empowering Health Through AI: Your Intelligent Health Companion
           </p>
           <motion.button
+            className="get-started-btn"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => navigate('/diagnosis')}
@@ -439,7 +658,7 @@ function About() {
           transition={{ delay: 0.2 }}
           style={{ marginBottom: '60px' }}
         >
-          <h2 style={{ 
+          <h2 className="section-title" style={{ 
             textAlign: 'center', 
             marginBottom: '40px', 
             color: 'white',
@@ -448,7 +667,7 @@ function About() {
           }}>
             Our Key Features
           </h2>
-          <div style={{ 
+          <div className="features-grid" style={{ 
             display: 'grid', 
             gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', 
             gap: '30px' 
@@ -462,6 +681,7 @@ function About() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + index * 0.1 }}
                   whileHover={{ y: -5 }}
+                  className="feature-card"
                   style={{
                     background: 'rgba(255, 255, 255, 0.95)',
                     borderRadius: '20px',
@@ -470,22 +690,25 @@ function About() {
                     boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
                   }}
                 >
-                  <div style={{
-                    width: '70px',
-                    height: '70px',
-                    background: `linear-gradient(135deg, ${feature.color} 0%, ${feature.color}cc 100%)`,
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    margin: '0 auto 20px',
-                  }}>
+                  <div
+                    className="feature-icon"
+                    style={{
+                      width: '70px',
+                      height: '70px',
+                      background: `linear-gradient(135deg, ${feature.color} 0%, ${feature.color}cc 100%)`,
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      margin: '0 auto 20px',
+                    }}
+                  >
                     <Icon size={32} color="white" />
                   </div>
-                  <h3 style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
+                  <h3 className="feature-title" style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
                     {feature.title}
                   </h3>
-                  <p style={{ color: '#6b7280', lineHeight: '1.6' }}>
+                  <p className="feature-description" style={{ color: '#6b7280', lineHeight: '1.6' }}>
                     {feature.description}
                   </p>
                 </motion.div>
@@ -501,7 +724,7 @@ function About() {
           transition={{ delay: 0.4 }}
           style={{ marginBottom: '60px' }}
         >
-          <h2 style={{ 
+          <h2 className="section-title" style={{ 
             textAlign: 'center', 
             marginBottom: '40px', 
             color: 'white',
@@ -510,7 +733,7 @@ function About() {
           }}>
             How It Works
           </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+          <div className="steps-container" style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
             {steps.map((step, index) => {
               const Icon = step.icon;
               const isExpanded = expandedSteps[index];
@@ -529,6 +752,7 @@ function About() {
                   <motion.button
                     onClick={() => toggleStep(index)}
                     whileHover={{ backgroundColor: '#f9fafb' }}
+                    className="step-header"
                     style={{
                       width: '100%',
                       padding: '20px 25px',
@@ -539,29 +763,33 @@ function About() {
                       border: 'none',
                       cursor: 'pointer',
                       textAlign: 'left',
+                      flexWrap: 'wrap',
                     }}
                   >
-                    <div style={{
-                      width: '48px',
-                      height: '48px',
-                      background: `linear-gradient(135deg, ${step.color} 0%, ${step.color}cc 100%)`,
-                      borderRadius: '12px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}>
+                    <div
+                      className="step-icon"
+                      style={{
+                        width: '48px',
+                        height: '48px',
+                        background: `linear-gradient(135deg, ${step.color} 0%, ${step.color}cc 100%)`,
+                        borderRadius: '12px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
                       <Icon size={24} color="white" />
                     </div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ 
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                        <span className="step-number" style={{ 
                           fontSize: '14px', 
                           fontWeight: 'bold', 
                           color: step.color 
                         }}>
                           Step {index + 1}
                         </span>
-                        <h3 style={{ 
+                        <h3 className="step-title" style={{ 
                           fontSize: '18px', 
                           fontWeight: 'bold', 
                           margin: 0,
@@ -586,6 +814,7 @@ function About() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
+                        className="step-content"
                         style={{
                           padding: '0 25px 25px 88px',
                           color: '#6b7280',
@@ -608,6 +837,7 @@ function About() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
+          className="vision-mission-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
@@ -617,6 +847,7 @@ function About() {
         >
           <motion.div
             whileHover={{ y: -5 }}
+            className="vision-card"
             style={{
               background: 'rgba(255, 255, 255, 0.95)',
               borderRadius: '20px',
@@ -624,22 +855,25 @@ function About() {
               boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
             }}
           >
-            <div style={{
-              width: '60px',
-              height: '60px',
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: '20px',
-            }}>
+            <div
+              className="vision-icon"
+              style={{
+                width: '60px',
+                height: '60px',
+                background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '20px',
+              }}
+            >
               <Eye size={28} color="white" />
             </div>
-            <h3 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
+            <h3 className="vision-title" style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
               Our Vision
             </h3>
-            <p style={{ color: '#6b7280', lineHeight: '1.6' }}>
+            <p className="vision-text" style={{ color: '#6b7280', lineHeight: '1.6' }}>
               We envision a world where access to healthcare information is not just a luxury but a fundamental right. 
               Our journey began with a simple yet powerful idea: to empower individuals with the knowledge and tools 
               they need to take control of their health.
@@ -648,6 +882,7 @@ function About() {
 
           <motion.div
             whileHover={{ y: -5 }}
+            className="vision-card"
             style={{
               background: 'rgba(255, 255, 255, 0.95)',
               borderRadius: '20px',
@@ -655,22 +890,25 @@ function About() {
               boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
             }}
           >
-            <div style={{
-              width: '60px',
-              height: '60px',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginBottom: '20px',
-            }}>
+            <div
+              className="vision-icon"
+              style={{
+                width: '60px',
+                height: '60px',
+                background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                borderRadius: '50%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '20px',
+              }}
+            >
               <Target size={28} color="white" />
             </div>
-            <h3 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
+            <h3 className="vision-title" style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '15px', color: '#1f2937' }}>
               Our Mission
             </h3>
-            <p style={{ color: '#6b7280', lineHeight: '1.6' }}>
+            <p className="vision-text" style={{ color: '#6b7280', lineHeight: '1.6' }}>
               At Swasthya Rakshak, our mission is to provide you with a seamless and intuitive platform that leverages 
               the power of artificial intelligence and machine learning. We want to assist you in identifying potential 
               health concerns based on your reported symptoms.
@@ -681,6 +919,7 @@ function About() {
 
       {/* Footer */}
       <motion.footer
+        className="footer"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.8 }}
@@ -692,24 +931,12 @@ function About() {
           fontSize: '14px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+        <div className="footer-text" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <Heart size={14} />
           <span>© 2026 Swasthya Rakshak - AI Medical Diagnosis System</span>
           <Shield size={14} />
         </div>
       </motion.footer>
-
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @media (max-width: 768px) {
-          .mobile-menu-btn {
-            display: block !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

@@ -7,7 +7,6 @@ import {
   History, 
   Info, 
   LogOut,
-  Sparkles,
   Calendar,
   Lock,
   Key,
@@ -20,7 +19,6 @@ import {
   Shield,
   Heart,
   Menu,
-  Home,
   CheckCircle2,
   AlertCircle,
   FileText
@@ -47,7 +45,115 @@ function Profile() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Add responsive styles
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      
+      /* Responsive Styles */
+      @media (max-width: 1024px) {
+        .navbar-container {
+          padding: 1rem !important;
+        }
+        .main-content {
+          padding: 1rem !important;
+        }
+        .hero-section {
+          padding: 30px 20px !important;
+        }
+        .hero-title {
+          font-size: clamp(24px, 4vw, 36px) !important;
+        }
+        .hero-subtitle {
+          font-size: 14px !important;
+        }
+      }
+      
+      @media (max-width: 768px) {
+        .mobile-menu-btn {
+          display: block !important;
+        }
+        .desktop-menu {
+          display: none !important;
+        }
+        .navbar-logo-text h3 {
+          font-size: 14px !important;
+        }
+        .navbar-logo-text p {
+          font-size: 9px !important;
+        }
+        .logo-image {
+          width: 40px !important;
+          height: 40px !important;
+        }
+        .profile-card {
+          padding: 20px !important;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr !important;
+        }
+        .info-grid {
+          grid-template-columns: 1fr !important;
+          gap: 15px !important;
+        }
+        .form-buttons {
+          flex-direction: column !important;
+        }
+        .form-buttons button {
+          width: 100% !important;
+          justify-content: center !important;
+        }
+        .footer-text {
+          font-size: 11px !important;
+        }
+      }
+      
+      @media (max-width: 480px) {
+        .main-content {
+          padding: 0.75rem !important;
+        }
+        .hero-section {
+          padding: 20px 15px !important;
+          margin-bottom: 20px !important;
+        }
+        .hero-icon svg {
+          width: 32px !important;
+          height: 32px !important;
+        }
+        .hero-title {
+          font-size: 20px !important;
+        }
+        .hero-subtitle {
+          font-size: 12px !important;
+        }
+        .profile-card {
+          padding: 15px !important;
+        }
+        .card-title {
+          font-size: 18px !important;
+        }
+        .info-label {
+          font-size: 12px !important;
+        }
+        .info-value {
+          font-size: 16px !important;
+        }
+        .stat-number {
+          font-size: 28px !important;
+        }
+        .footer {
+          padding: 15px !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    
     fetchUserProfile();
+    
+    return () => document.head.removeChild(style);
   }, []);
 
   const fetchUserProfile = async () => {
@@ -167,14 +273,8 @@ function Profile() {
           display: 'inline-block',
           animation: 'spin 1s linear infinite',
         }}>
-          <Sparkles size={48} color="white" />
+          <UserRound size={48} color="white" />
         </div>
-        <style>{`
-          @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-          }
-        `}</style>
       </div>
     );
   }
@@ -193,8 +293,8 @@ function Profile() {
             position: 'absolute',
             top: '-20%',
             right: '-10%',
-            width: '500px',
-            height: '500px',
+            width: 'min(500px, 80vw)',
+            height: 'min(500px, 80vw)',
             background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
           }}
@@ -209,8 +309,8 @@ function Profile() {
             position: 'absolute',
             bottom: '-20%',
             left: '-10%',
-            width: '400px',
-            height: '400px',
+            width: 'min(400px, 70vw)',
+            height: 'min(400px, 70vw)',
             background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
           }}
@@ -236,15 +336,18 @@ function Profile() {
           boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
         }}
       >
-        <div style={{
-          maxWidth: '1400px',
-          margin: '0 auto',
-          padding: '1rem 2rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-        }}>
+        <div
+          className="navbar-container"
+          style={{
+            maxWidth: '1400px',
+            margin: '0 auto',
+            padding: '1rem 2rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+          }}
+        >
           {/* Logo */}
           <motion.div
             whileHover={{ scale: 1.05 }}
@@ -257,6 +360,7 @@ function Profile() {
             onClick={() => navigate('/diagnosis')}
           >
             <img 
+              className="logo-image"
               src="/logo.png" 
               alt="Swasthya Rakshak" 
               style={{
@@ -265,7 +369,7 @@ function Profile() {
                 objectFit: 'contain',
               }}
             />
-            <div>
+            <div className="navbar-logo-text">
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1e1b4b' }}>
                 Swasthya Rakshak
               </h3>
@@ -279,11 +383,15 @@ function Profile() {
             alignItems: 'center',
             gap: '20px',
           }}>
-            <div style={{
-              display: 'flex',
-              gap: '10px',
-              alignItems: 'center',
-            }}>
+            <div
+              className="desktop-menu"
+              style={{
+                display: 'flex',
+                gap: '10px',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
               {navItems.map((item, index) => {
                 const Icon = item.icon;
                 const isActive = window.location.pathname === item.path;
@@ -456,18 +564,22 @@ function Profile() {
       </motion.nav>
 
       {/* Main Content */}
-      <div style={{
-        maxWidth: '1000px',
-        margin: '0 auto',
-        padding: '2rem',
-        position: 'relative',
-        zIndex: 1,
-      }}>
+      <div
+        className="main-content"
+        style={{
+          maxWidth: '1000px',
+          margin: '0 auto',
+          padding: '2rem',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
         {/* Hero Section */}
         <motion.section
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
+          className="hero-section"
           style={{
             background: 'rgba(255, 255, 255, 0.1)',
             backdropFilter: 'blur(10px)',
@@ -480,20 +592,24 @@ function Profile() {
           }}
         >
           <motion.div
+            className="hero-icon"
             animate={{ rotate: 360 }}
             transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             style={{ display: 'inline-block', marginBottom: '15px' }}
           >
             <UserRound size={48} color="white" />
           </motion.div>
-          <h1 style={{
-            fontSize: 'clamp(28px, 5vw, 48px)',
-            fontWeight: 'bold',
-            marginBottom: '10px',
-          }}>
+          <h1
+            className="hero-title"
+            style={{
+              fontSize: 'clamp(28px, 5vw, 48px)',
+              fontWeight: 'bold',
+              marginBottom: '10px',
+            }}
+          >
             My Profile
           </h1>
-          <p style={{ fontSize: '18px', opacity: 0.9 }}>
+          <p className="hero-subtitle" style={{ fontSize: '18px', opacity: 0.9 }}>
             Manage your account information and preferences
           </p>
         </motion.section>
@@ -514,6 +630,7 @@ function Profile() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
+                flexWrap: 'wrap',
               }}
             >
               {message.type === 'success' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />}
@@ -527,6 +644,7 @@ function Profile() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
+          className="profile-card"
           style={{
             background: 'white',
             borderRadius: '24px',
@@ -543,7 +661,7 @@ function Profile() {
             flexWrap: 'wrap',
             gap: '15px'
           }}>
-            <h2 style={{ 
+            <h2 className="card-title" style={{ 
               fontSize: '22px', 
               fontWeight: 'bold', 
               margin: 0,
@@ -647,7 +765,7 @@ function Profile() {
                   required
                 />
               </div>
-              <div style={{ display: 'flex', gap: '12px' }}>
+              <div className="form-buttons" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                 <motion.button
                   type="submit"
                   whileHover={{ scale: 1.02 }}
@@ -699,16 +817,16 @@ function Profile() {
             </motion.form>
           ) : (
             <div>
-              <div style={{
+              <div className="info-grid" style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
                 gap: '25px',
               }}>
                 <div>
-                  <label style={{ color: '#9ca3af', fontSize: '13px', fontWeight: 500, marginBottom: '5px', display: 'block' }}>
+                  <label className="info-label" style={{ color: '#9ca3af', fontSize: '13px', fontWeight: 500, marginBottom: '5px', display: 'block' }}>
                     Username
                   </label>
-                  <div style={{ 
+                  <div className="info-value" style={{ 
                     fontSize: '18px', 
                     fontWeight: 600, 
                     color: '#1f2937',
@@ -719,10 +837,10 @@ function Profile() {
                   </div>
                 </div>
                 <div>
-                  <label style={{ color: '#9ca3af', fontSize: '13px', fontWeight: 500, marginBottom: '5px', display: 'block' }}>
+                  <label className="info-label" style={{ color: '#9ca3af', fontSize: '13px', fontWeight: 500, marginBottom: '5px', display: 'block' }}>
                     Email
                   </label>
-                  <div style={{ 
+                  <div className="info-value" style={{ 
                     fontSize: '18px', 
                     fontWeight: 600, 
                     color: '#1f2937',
@@ -742,6 +860,7 @@ function Profile() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
+          className="stats-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
@@ -768,7 +887,7 @@ function Profile() {
             }}>
               <ChartLine size={28} color="white" />
             </div>
-            <h3 style={{ margin: 0, fontSize: '36px', fontWeight: 'bold', color: '#1f2937' }}>
+            <h3 className="stat-number" style={{ margin: 0, fontSize: '36px', fontWeight: 'bold', color: '#1f2937' }}>
               {stats.totalDiagnoses || 0}
             </h3>
             <p style={{ color: '#6b7280', marginTop: '8px' }}>Total Diagnoses</p>
@@ -793,7 +912,7 @@ function Profile() {
             }}>
               <Calendar size={28} color="white" />
             </div>
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1f2937' }}>
+            <h3 className="stat-number" style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1f2937' }}>
               {formatDate(stats.memberSince)}
             </h3>
             <p style={{ color: '#6b7280', marginTop: '8px' }}>Member Since</p>
@@ -805,6 +924,7 @@ function Profile() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
+          className="profile-card"
           style={{
             background: 'white',
             borderRadius: '24px',
@@ -820,7 +940,7 @@ function Profile() {
             flexWrap: 'wrap',
             gap: '15px'
           }}>
-            <h2 style={{ 
+            <h2 className="card-title" style={{ 
               fontSize: '22px', 
               fontWeight: 'bold', 
               margin: 0,
@@ -946,7 +1066,7 @@ function Profile() {
                     required
                   />
                 </div>
-                <div style={{ display: 'flex', gap: '12px' }}>
+                <div className="form-buttons" style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                   <motion.button
                     type="submit"
                     whileHover={{ scale: 1.02 }}
@@ -1000,6 +1120,7 @@ function Profile() {
 
       {/* Footer */}
       <motion.footer
+        className="footer"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
@@ -1011,24 +1132,12 @@ function Profile() {
           fontSize: '14px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+        <div className="footer-text" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <Heart size={14} />
           <span>© 2026 Swasthya Rakshak - AI Medical Diagnosis System</span>
           <Shield size={14} />
         </div>
       </motion.footer>
-
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @media (max-width: 768px) {
-          .mobile-menu-btn {
-            display: block !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

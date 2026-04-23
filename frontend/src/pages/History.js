@@ -32,7 +32,125 @@ function History() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Add responsive styles
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      
+      /* Responsive Styles */
+      @media (max-width: 1024px) {
+        .navbar-container {
+          padding: 1rem !important;
+        }
+        .main-content {
+          padding: 1rem !important;
+        }
+        .hero-section {
+          padding: 30px 20px !important;
+        }
+        .hero-title {
+          font-size: clamp(24px, 4vw, 36px) !important;
+        }
+        .hero-subtitle {
+          font-size: 14px !important;
+        }
+      }
+      
+      @media (max-width: 768px) {
+        .mobile-menu-btn {
+          display: block !important;
+        }
+        .desktop-menu {
+          display: none !important;
+        }
+        .navbar-logo-text h3 {
+          font-size: 14px !important;
+        }
+        .navbar-logo-text p {
+          font-size: 9px !important;
+        }
+        .logo-image {
+          width: 40px !important;
+          height: 40px !important;
+        }
+        .filter-container {
+          flex-direction: column !important;
+          align-items: flex-start !important;
+        }
+        .history-card {
+          padding: 16px !important;
+        }
+        .history-title {
+          font-size: 18px !important;
+        }
+        .symptoms-container {
+          gap: 6px !important;
+        }
+        .symptom-tag {
+          font-size: 11px !important;
+          padding: 3px 10px !important;
+        }
+        .footer-text {
+          font-size: 11px !important;
+        }
+      }
+      
+      @media (max-width: 480px) {
+        .main-content {
+          padding: 0.75rem !important;
+        }
+        .hero-section {
+          padding: 20px 15px !important;
+          margin-bottom: 20px !important;
+        }
+        .hero-icon svg {
+          width: 32px !important;
+          height: 32px !important;
+        }
+        .hero-title {
+          font-size: 20px !important;
+        }
+        .hero-subtitle {
+          font-size: 12px !important;
+        }
+        .filter-card {
+          padding: 15px !important;
+        }
+        .filter-label {
+          font-size: 13px !important;
+        }
+        .filter-select {
+          font-size: 12px !important;
+          padding: 6px 12px !important;
+        }
+        .history-card {
+          padding: 12px !important;
+        }
+        .history-header {
+          flex-direction: column !important;
+          gap: 10px !important;
+        }
+        .confidence-badge {
+          font-size: 11px !important;
+          padding: 3px 10px !important;
+        }
+        .diagnose-btn {
+          padding: 6px 16px !important;
+          font-size: 12px !important;
+        }
+        .footer {
+          padding: 15px !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    
     fetchHistory();
+    
+    return () => document.head.removeChild(style);
   }, []);
 
   const fetchHistory = async () => {
@@ -118,8 +236,8 @@ function History() {
             position: 'absolute',
             top: '-20%',
             right: '-10%',
-            width: '500px',
-            height: '500px',
+            width: 'min(500px, 80vw)',
+            height: 'min(500px, 80vw)',
             background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
           }}
@@ -134,8 +252,8 @@ function History() {
             position: 'absolute',
             bottom: '-20%',
             left: '-10%',
-            width: '400px',
-            height: '400px',
+            width: 'min(400px, 70vw)',
+            height: 'min(400px, 70vw)',
             background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
           }}
@@ -161,15 +279,18 @@ function History() {
           boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
         }}
       >
-        <div style={{
-          maxWidth: '1400px',
-          margin: '0 auto',
-          padding: '1rem 2rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-        }}>
+        <div
+          className="navbar-container"
+          style={{
+            maxWidth: '1400px',
+            margin: '0 auto',
+            padding: '1rem 2rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+          }}
+        >
           {/* Logo */}
           <motion.div
             whileHover={{ scale: 1.05 }}
@@ -182,6 +303,7 @@ function History() {
             onClick={() => navigate('/diagnosis')}
           >
             <img 
+              className="logo-image"
               src="/logo.png" 
               alt="Swasthya Rakshak" 
               style={{
@@ -190,7 +312,7 @@ function History() {
                 objectFit: 'contain',
               }}
             />
-            <div>
+            <div className="navbar-logo-text">
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1e1b4b' }}>
                 Swasthya Rakshak
               </h3>
@@ -204,12 +326,15 @@ function History() {
             alignItems: 'center',
             gap: '20px',
           }}>
-            <div style={{
-              display: 'flex',
-              gap: '10px',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-            }}>
+            <div
+              className="desktop-menu"
+              style={{
+                display: 'flex',
+                gap: '10px',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
               {navItems.map((item, index) => {
                 const Icon = item.icon;
                 const isActive = window.location.pathname === item.path;
@@ -382,18 +507,22 @@ function History() {
       </motion.nav>
 
       {/* Main Content */}
-      <div style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
-        padding: '2rem',
-        position: 'relative',
-        zIndex: 1,
-      }}>
+      <div
+        className="main-content"
+        style={{
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: '2rem',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
         {/* Hero Section */}
         <motion.section
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
+          className="hero-section"
           style={{
             background: 'rgba(255, 255, 255, 0.1)',
             backdropFilter: 'blur(10px)',
@@ -406,20 +535,24 @@ function History() {
           }}
         >
           <motion.div
+            className="hero-icon"
             animate={{ rotate: 360 }}
             transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             style={{ display: 'inline-block', marginBottom: '15px' }}
           >
             <HistoryIcon size={48} color="white" />
           </motion.div>
-          <h1 style={{
-            fontSize: 'clamp(28px, 5vw, 48px)',
-            fontWeight: 'bold',
-            marginBottom: '10px',
-          }}>
+          <h1
+            className="hero-title"
+            style={{
+              fontSize: 'clamp(28px, 5vw, 48px)',
+              fontWeight: 'bold',
+              marginBottom: '10px',
+            }}
+          >
             Diagnosis History
           </h1>
-          <p style={{ fontSize: '18px', opacity: 0.9 }}>
+          <p className="hero-subtitle" style={{ fontSize: '18px', opacity: 0.9 }}>
             View all your past medical diagnoses and predictions
           </p>
         </motion.section>
@@ -429,6 +562,7 @@ function History() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
+          className="filter-card"
           style={{
             background: 'white',
             borderRadius: '20px',
@@ -437,17 +571,18 @@ function History() {
             boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
           }}
         >
-          <div style={{ 
+          <div className="filter-container" style={{ 
             display: 'flex', 
             justifyContent: 'space-between', 
             alignItems: 'center', 
             flexWrap: 'wrap', 
             gap: '15px' 
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '15px', flexWrap: 'wrap' }}>
               <Filter size={20} color="#667eea" />
-              <strong style={{ color: '#374151' }}>Filter by Confidence:</strong>
+              <strong className="filter-label" style={{ color: '#374151' }}>Filter by Confidence:</strong>
               <select
+                className="filter-select"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 style={{
@@ -542,6 +677,7 @@ function History() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
                 whileHover={{ y: -2 }}
+                className="history-card"
                 style={{
                   background: 'white',
                   borderRadius: '20px',
@@ -551,7 +687,7 @@ function History() {
                   transition: 'all 0.3s ease',
                 }}
               >
-                <div style={{
+                <div className="history-header" style={{
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'start',
@@ -559,7 +695,7 @@ function History() {
                   marginBottom: '16px',
                 }}>
                   <div>
-                    <h3 style={{ 
+                    <h3 className="history-title" style={{ 
                       fontSize: '22px', 
                       fontWeight: 'bold',
                       background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -569,22 +705,22 @@ function History() {
                     }}>
                       {item.prediction?.top_disease || 'Unknown Disease'}
                     </h3>
-                    <div style={{ color: '#6b7280', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <div style={{ color: '#6b7280', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <Calendar size={14} />
                       {formatDate(item.timestamp)}
                     </div>
                   </div>
-                  <div style={getConfidenceBadgeStyle(item.prediction?.confidence)}>
+                  <div className="confidence-badge" style={getConfidenceBadgeStyle(item.prediction?.confidence)}>
                     {item.prediction?.confidence}% Confidence
                   </div>
                 </div>
 
                 <div style={{ marginBottom: '16px' }}>
-                  <strong style={{ color: '#374151', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+                  <strong style={{ color: '#374151', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', flexWrap: 'wrap' }}>
                     <Activity size={14} />
                     Symptoms:
                   </strong>
-                  <div style={{
+                  <div className="symptoms-container" style={{
                     display: 'flex',
                     flexWrap: 'wrap',
                     gap: '8px',
@@ -592,6 +728,7 @@ function History() {
                     {item.symptoms?.map((symptom, idx) => (
                       <span
                         key={idx}
+                        className="symptom-tag"
                         style={{
                           background: 'linear-gradient(135deg, #e0e7ff 0%, #ede9fe 100%)',
                           color: '#5b21b6',
@@ -647,6 +784,8 @@ function History() {
                                 justifyContent: 'space-between',
                                 padding: '10px',
                                 borderBottom: idx < item.prediction.all_predictions.length - 2 ? '1px solid #e5e7eb' : 'none',
+                                flexWrap: 'wrap',
+                                gap: '8px',
                               }}>
                                 <span style={{ color: '#4b5563' }}>{p.disease}</span>
                                 <span style={{ 
@@ -670,6 +809,7 @@ function History() {
                   borderTop: '1px solid #f0f0f0',
                 }}>
                   <motion.button
+                    className="diagnose-btn"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => {
@@ -701,6 +841,7 @@ function History() {
 
       {/* Footer */}
       <motion.footer
+        className="footer"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
@@ -712,24 +853,12 @@ function History() {
           fontSize: '14px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+        <div className="footer-text" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <Heart size={14} />
           <span>© 2026 Swasthya Rakshak - AI Medical Diagnosis System</span>
           <Shield size={14} />
         </div>
       </motion.footer>
-
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @media (max-width: 768px) {
-          .mobile-menu-btn {
-            display: block !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

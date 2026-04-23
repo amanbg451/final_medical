@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -32,6 +32,180 @@ function Blog() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    // Add responsive styles
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      
+      /* Responsive Styles */
+      @media (max-width: 1024px) {
+        .navbar-container {
+          padding: 1rem !important;
+        }
+        .main-content {
+          padding: 1rem !important;
+        }
+        .hero-section {
+          padding: 40px 20px !important;
+        }
+        .hero-title {
+          font-size: clamp(28px, 4vw, 42px) !important;
+        }
+        .hero-subtitle {
+          font-size: 16px !important;
+        }
+      }
+      
+      @media (max-width: 768px) {
+        .mobile-menu-btn {
+          display: block !important;
+        }
+        .desktop-menu {
+          display: none !important;
+        }
+        .navbar-logo-text h3 {
+          font-size: 14px !important;
+        }
+        .navbar-logo-text p {
+          font-size: 9px !important;
+        }
+        .logo-image {
+          width: 40px !important;
+          height: 40px !important;
+        }
+        .hero-section {
+          padding: 30px 20px !important;
+          margin-bottom: 30px !important;
+        }
+        .hero-icon svg {
+          width: 48px !important;
+          height: 48px !important;
+        }
+        .hero-title {
+          font-size: 24px !important;
+        }
+        .hero-subtitle {
+          font-size: 14px !important;
+        }
+        .hero-description {
+          font-size: 13px !important;
+        }
+        .section-header {
+          padding: 12px 20px !important;
+        }
+        .section-header h3 {
+          font-size: 18px !important;
+        }
+        .section-header svg {
+          width: 20px !important;
+          height: 20px !important;
+        }
+        .section-content {
+          padding: 20px !important;
+        }
+        .section-content p {
+          font-size: 14px !important;
+        }
+        .solution-grid {
+          grid-template-columns: 1fr !important;
+        }
+        .features-grid {
+          grid-template-columns: 1fr !important;
+        }
+        .advice-grid {
+          grid-template-columns: 1fr !important;
+        }
+        .footer-text {
+          font-size: 11px !important;
+        }
+      }
+      
+      @media (max-width: 480px) {
+        .main-content {
+          padding: 0.75rem !important;
+        }
+        .hero-section {
+          padding: 20px 15px !important;
+          margin-bottom: 20px !important;
+        }
+        .hero-icon svg {
+          width: 36px !important;
+          height: 36px !important;
+        }
+        .hero-title {
+          font-size: 20px !important;
+        }
+        .hero-subtitle {
+          font-size: 12px !important;
+        }
+        .hero-description {
+          font-size: 12px !important;
+        }
+        .section-header {
+          padding: 10px 15px !important;
+        }
+        .section-header h3 {
+          font-size: 16px !important;
+        }
+        .section-content {
+          padding: 15px !important;
+        }
+        .section-content p {
+          font-size: 13px !important;
+        }
+        .solution-card {
+          padding: 15px !important;
+        }
+        .solution-card h5 {
+          font-size: 15px !important;
+        }
+        .solution-card p {
+          font-size: 12px !important;
+        }
+        .feature-card {
+          padding: 15px !important;
+        }
+        .feature-icon {
+          width: 50px !important;
+          height: 50px !important;
+        }
+        .feature-icon svg {
+          width: 24px !important;
+          height: 24px !important;
+        }
+        .feature-card h5 {
+          font-size: 15px !important;
+        }
+        .feature-card p {
+          font-size: 12px !important;
+        }
+        .advice-card {
+          padding: 15px !important;
+        }
+        .advice-card h6 {
+          font-size: 14px !important;
+        }
+        .advice-card p {
+          font-size: 12px !important;
+        }
+        .important-note {
+          padding: 12px 15px !important;
+          font-size: 12px !important;
+        }
+        .footer {
+          padding: 15px !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    return () => document.head.removeChild(style);
+  }, []);
+
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('username');
@@ -43,7 +217,6 @@ function Blog() {
     { name: 'History', icon: History, path: '/history' },
     { name: 'Profile', icon: UserRound, path: '/profile' },
     { name: 'About', icon: Info, path: '/about' },
-    // { name: 'Contact', icon: Mail, path: '/contact' },
     { name: 'Blog', icon: ClipboardList, path: '/blog' },
   ];
 
@@ -61,8 +234,8 @@ function Blog() {
             position: 'absolute',
             top: '-20%',
             right: '-10%',
-            width: '500px',
-            height: '500px',
+            width: 'min(500px, 80vw)',
+            height: 'min(500px, 80vw)',
             background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
           }}
@@ -77,8 +250,8 @@ function Blog() {
             position: 'absolute',
             bottom: '-20%',
             left: '-10%',
-            width: '400px',
-            height: '400px',
+            width: 'min(400px, 70vw)',
+            height: 'min(400px, 70vw)',
             background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)',
             borderRadius: '50%',
           }}
@@ -104,15 +277,18 @@ function Blog() {
           boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
         }}
       >
-        <div style={{
-          maxWidth: '1400px',
-          margin: '0 auto',
-          padding: '1rem 2rem',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-        }}>
+        <div
+          className="navbar-container"
+          style={{
+            maxWidth: '1400px',
+            margin: '0 auto',
+            padding: '1rem 2rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+          }}
+        >
           {/* Logo */}
           <motion.div
             whileHover={{ scale: 1.05 }}
@@ -125,6 +301,7 @@ function Blog() {
             onClick={() => navigate('/diagnosis')}
           >
             <img 
+              className="logo-image"
               src="/logo.png" 
               alt="Swasthya Rakshak" 
               style={{
@@ -133,7 +310,7 @@ function Blog() {
                 objectFit: 'contain',
               }}
             />
-            <div>
+            <div className="navbar-logo-text">
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 'bold', color: '#1e1b4b' }}>
                 Swasthya Rakshak
               </h3>
@@ -147,12 +324,15 @@ function Blog() {
             alignItems: 'center',
             gap: '20px',
           }}>
-            <div style={{
-              display: 'flex',
-              gap: '10px',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-            }}>
+            <div
+              className="desktop-menu"
+              style={{
+                display: 'flex',
+                gap: '10px',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+              }}
+            >
               {navItems.map((item, index) => {
                 const Icon = item.icon;
                 const isActive = window.location.pathname === item.path;
@@ -325,18 +505,22 @@ function Blog() {
       </motion.nav>
 
       {/* Main Content */}
-      <div style={{
-        maxWidth: '1200px',
-        margin: '0 auto',
-        padding: '2rem',
-        position: 'relative',
-        zIndex: 1,
-      }}>
+      <div
+        className="main-content"
+        style={{
+          maxWidth: '1200px',
+          margin: '0 auto',
+          padding: '2rem',
+          position: 'relative',
+          zIndex: 1,
+        }}
+      >
         {/* Hero Section */}
         <motion.section
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
+          className="hero-section"
           style={{
             background: 'rgba(255, 255, 255, 0.1)',
             backdropFilter: 'blur(10px)',
@@ -349,6 +533,7 @@ function Blog() {
           }}
         >
           <motion.div
+            className="hero-icon"
             animate={{ 
               rotate: 360,
               scale: [1, 1.1, 1]
@@ -358,17 +543,20 @@ function Blog() {
           >
             <ClipboardList size={64} color="white" />
           </motion.div>
-          <h1 style={{
-            fontSize: 'clamp(32px, 5vw, 56px)',
-            fontWeight: 'bold',
-            marginBottom: '15px',
-          }}>
+          <h1
+            className="hero-title"
+            style={{
+              fontSize: 'clamp(32px, 5vw, 56px)',
+              fontWeight: 'bold',
+              marginBottom: '15px',
+            }}
+          >
             Building a Symptom-Based Disease Diagnosis Web App
           </h1>
-          <p style={{ fontSize: '20px', opacity: 0.95, maxWidth: '800px', margin: '0 auto' }}>
+          <p className="hero-subtitle" style={{ fontSize: '20px', opacity: 0.95, maxWidth: '800px', margin: '0 auto' }}>
             Leveraging Flask and Machine Learning for Intelligent Healthcare Solutions
           </p>
-          <p style={{ fontSize: '16px', opacity: 0.8, maxWidth: '700px', margin: '20px auto 0' }}>
+          <p className="hero-description" style={{ fontSize: '16px', opacity: 0.8, maxWidth: '700px', margin: '20px auto 0' }}>
             In the age of technology and information, access to accurate and timely healthcare is more critical than ever. 
             With the increasing importance of remote healthcare solutions, we embarked on a journey to develop a symptom-based 
             disease diagnosis web application.
@@ -387,17 +575,17 @@ function Blog() {
             overflow: 'hidden',
           }}
         >
-          <div style={{
+          <div className="section-header" style={{
             background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
             padding: '15px 25px',
             color: 'white',
           }}>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <AlertTriangle size={24} />
               The Problem
             </h3>
           </div>
-          <div style={{ padding: '25px' }}>
+          <div className="section-content" style={{ padding: '25px' }}>
             <p style={{ color: '#4b5563', lineHeight: '1.6', margin: 0 }}>
               The project began with recognizing a common issue: people often experience symptoms and want quick answers 
               about their health concerns. It can be challenging to differentiate between various diseases, especially when 
@@ -419,27 +607,27 @@ function Blog() {
             overflow: 'hidden',
           }}
         >
-          <div style={{
+          <div className="section-header" style={{
             background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
             padding: '15px 25px',
             color: 'white',
           }}>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <Lightbulb size={24} />
               The Solution
             </h3>
           </div>
-          <div style={{ padding: '25px' }}>
+          <div className="section-content" style={{ padding: '25px' }}>
             <p style={{ color: '#4b5563', lineHeight: '1.6', marginBottom: '20px' }}>
               We developed a web app that allows users to enter a list of symptoms they are experiencing. The app then uses 
               a pre-trained Support Vector Classifier (SVM) model to predict the most likely disease based on the provided symptoms.
             </p>
-            <div style={{
+            <div className="solution-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
               gap: '20px',
             }}>
-              <div style={{
+              <div className="solution-card" style={{
                 background: '#f9fafb',
                 padding: '20px',
                 borderRadius: '16px',
@@ -452,7 +640,7 @@ function Blog() {
                   making it versatile for different scenarios.
                 </p>
               </div>
-              <div style={{
+              <div className="solution-card" style={{
                 background: '#f9fafb',
                 padding: '20px',
                 borderRadius: '16px',
@@ -465,7 +653,7 @@ function Blog() {
                   The model is capable of predicting diseases based on input symptoms.
                 </p>
               </div>
-              <div style={{
+              <div className="solution-card" style={{
                 background: '#f9fafb',
                 padding: '20px',
                 borderRadius: '16px',
@@ -478,7 +666,7 @@ function Blog() {
                   potential health concerns.
                 </p>
               </div>
-              <div style={{
+              <div className="solution-card" style={{
                 background: '#f9fafb',
                 padding: '20px',
                 borderRadius: '16px',
@@ -507,24 +695,24 @@ function Blog() {
             overflow: 'hidden',
           }}
         >
-          <div style={{
+          <div className="section-header" style={{
             background: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)',
             padding: '15px 25px',
             color: 'white',
           }}>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <Star size={24} />
               Key Features
             </h3>
           </div>
-          <div style={{ padding: '25px' }}>
-            <div style={{
+          <div className="section-content" style={{ padding: '25px' }}>
+            <div className="features-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
               gap: '25px',
             }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
+              <div className="feature-card" style={{ textAlign: 'center' }}>
+                <div className="feature-icon" style={{
                   width: '60px',
                   height: '60px',
                   background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
@@ -541,8 +729,8 @@ function Blog() {
                   The web app boasts an intuitive and easy-to-navigate interface, ensuring that users can input their symptoms without any hassle.
                 </p>
               </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
+              <div className="feature-card" style={{ textAlign: 'center' }}>
+                <div className="feature-icon" style={{
                   width: '60px',
                   height: '60px',
                   background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
@@ -559,8 +747,8 @@ function Blog() {
                   Leveraging machine learning, our model provides accurate disease predictions based on the symptoms provided by the user.
                 </p>
               </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
+              <div className="feature-card" style={{ textAlign: 'center' }}>
+                <div className="feature-icon" style={{
                   width: '60px',
                   height: '60px',
                   background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
@@ -578,8 +766,8 @@ function Blog() {
                   precautions, medications, diet recommendations, and workout tips.
                 </p>
               </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{
+              <div className="feature-card" style={{ textAlign: 'center' }}>
+                <div className="feature-icon" style={{
                   width: '60px',
                   height: '60px',
                   background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
@@ -612,26 +800,26 @@ function Blog() {
             overflow: 'hidden',
           }}
         >
-          <div style={{
+          <div className="section-header" style={{
             background: 'linear-gradient(135deg, #ec489a 0%, #be185d 100%)',
             padding: '15px 25px',
             color: 'white',
           }}>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <HeartPulse size={24} />
               General Health Advice
             </h3>
           </div>
-          <div style={{ padding: '25px' }}>
+          <div className="section-content" style={{ padding: '25px' }}>
             <p style={{ color: '#4b5563', marginBottom: '25px' }}>
               Maintaining good health is essential for preventing diseases and living a fulfilling life. Here are some general health tips to keep you well:
             </p>
-            <div style={{
+            <div className="advice-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
               gap: '20px',
             }}>
-              <div style={{
+              <div className="advice-card" style={{
                 background: '#f9fafb',
                 padding: '20px',
                 borderRadius: '16px',
@@ -642,7 +830,7 @@ function Blog() {
                   Eat a variety of fruits, vegetables, whole grains, and lean proteins. Maintain proper portion control and stay hydrated throughout the day.
                 </p>
               </div>
-              <div style={{
+              <div className="advice-card" style={{
                 background: '#f9fafb',
                 padding: '20px',
                 borderRadius: '16px',
@@ -653,7 +841,7 @@ function Blog() {
                   Aim for 7-9 hours of quality sleep per night. Establish a regular sleep schedule and create a comfortable sleep environment.
                 </p>
               </div>
-              <div style={{
+              <div className="advice-card" style={{
                 background: '#f9fafb',
                 padding: '20px',
                 borderRadius: '16px',
@@ -664,7 +852,7 @@ function Blog() {
                   Practice stress management techniques like meditation, deep breathing, or hobbies. Seek professional help when needed for mental health concerns.
                 </p>
               </div>
-              <div style={{
+              <div className="advice-card" style={{
                 background: '#f9fafb',
                 padding: '20px',
                 borderRadius: '16px',
@@ -676,7 +864,7 @@ function Blog() {
                 </p>
               </div>
             </div>
-            <div style={{
+            <div className="important-note" style={{
               marginTop: '25px',
               padding: '15px 20px',
               background: '#e0e7ff',
@@ -702,17 +890,17 @@ function Blog() {
             overflow: 'hidden',
           }}
         >
-          <div style={{
+          <div className="section-header" style={{
             background: 'linear-gradient(135deg, #06b6d4 0%, #0891b2 100%)',
             padding: '15px 25px',
             color: 'white',
           }}>
-            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
               <Flag size={24} />
               Conclusion
             </h3>
           </div>
-          <div style={{ padding: '25px' }}>
+          <div className="section-content" style={{ padding: '25px' }}>
             <p style={{ color: '#4b5563', lineHeight: '1.6', marginBottom: '15px' }}>
               Our Symptom-Based Disease Diagnosis Web App brings the power of machine learning and healthcare information to the fingertips of users. 
               It serves as a valuable resource for individuals looking to gain insights into their health conditions quickly and conveniently. 
@@ -729,6 +917,7 @@ function Blog() {
 
       {/* Footer */}
       <motion.footer
+        className="footer"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.8 }}
@@ -740,24 +929,12 @@ function Blog() {
           fontSize: '14px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+        <div className="footer-text" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <Heart size={14} />
           <span>© 2026 Swasthya Rakshak - AI Medical Diagnosis System</span>
           <Shield size={14} />
         </div>
       </motion.footer>
-
-      <style>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @media (max-width: 768px) {
-          .mobile-menu-btn {
-            display: block !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

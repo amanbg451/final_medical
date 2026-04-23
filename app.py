@@ -39,58 +39,253 @@ all_symptoms = sorted({
 })
 
 # ==================================================
-# LOAD DISEASE DETAILS FROM CSV FILES
+# LOAD DISEASE DETAILS FROM MULTIPLE CSV FILES
+# (Combining data from both 'data/' and 'raw_data/' folders)
 # ==================================================
 
-def load_disease_info():
-    """Load disease details from disease_info.csv"""
-    disease_info = {}
-    info_path = os.path.join(os.path.dirname(__file__), 'data', 'disease_info.csv')
+def get_base_path():
+    """Get the base directory path"""
+    return os.path.dirname(__file__)
+
+def load_disease_descriptions():
+    """Load disease descriptions from raw_data/description.csv"""
+    disease_descriptions = {}
+    file_path = os.path.join(get_base_path(), 'raw_data', 'description.csv')
     
     try:
-        with open(info_path, 'r', encoding='utf-8') as file:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                disease_name = row.get('Disease') or row.get('disease') or row.get('Disease Name')
+                description = row.get('Description') or row.get('description') or row.get('Desc')
+                if disease_name and description:
+                    disease_descriptions[disease_name.strip().lower()] = description.strip()
+        print(f"✅ Loaded {len(disease_descriptions)} disease descriptions from raw_data/description.csv")
+    except Exception as e:
+        print(f"⚠️ Error loading raw_data/description.csv: {e}")
+    
+    return disease_descriptions
+
+def load_disease_medications():
+    """Load medications from raw_data/medications.csv"""
+    disease_medications = {}
+    file_path = os.path.join(get_base_path(), 'raw_data', 'medications.csv')
+    
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                disease_name = row.get('Disease') or row.get('disease')
+                medication = row.get('Medication') or row.get('medication') or row.get('Medications')
+                if disease_name and medication:
+                    disease_key = disease_name.strip().lower()
+                    if disease_key not in disease_medications:
+                        disease_medications[disease_key] = []
+                    disease_medications[disease_key].append(medication.strip())
+        print(f"✅ Loaded medications for {len(disease_medications)} diseases from raw_data/medications.csv")
+    except Exception as e:
+        print(f"⚠️ Error loading raw_data/medications.csv: {e}")
+    
+    return disease_medications
+
+def load_disease_diets():
+    """Load diet recommendations from raw_data/diets.csv"""
+    disease_diets = {}
+    file_path = os.path.join(get_base_path(), 'raw_data', 'diets.csv')
+    
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                disease_name = row.get('Disease') or row.get('disease')
+                diet = row.get('Diet') or row.get('diet') or row.get('Diet_Plan')
+                if disease_name and diet:
+                    disease_key = disease_name.strip().lower()
+                    if disease_key not in disease_diets:
+                        disease_diets[disease_key] = []
+                    disease_diets[disease_key].append(diet.strip())
+        print(f"✅ Loaded diets for {len(disease_diets)} diseases from raw_data/diets.csv")
+    except Exception as e:
+        print(f"⚠️ Error loading raw_data/diets.csv: {e}")
+    
+    return disease_diets
+
+def load_disease_precautions():
+    """Load precautions from raw_data/Disease_precaution.csv"""
+    disease_precautions = {}
+    file_path = os.path.join(get_base_path(), 'raw_data', 'Disease_precaution.csv')
+    
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                disease_name = row.get('Disease') or row.get('disease')
+                precaution = row.get('Precaution') or row.get('precaution')
+                if disease_name and precaution:
+                    disease_key = disease_name.strip().lower()
+                    if disease_key not in disease_precautions:
+                        disease_precautions[disease_key] = []
+                    disease_precautions[disease_key].append(precaution.strip())
+        print(f"✅ Loaded precautions for {len(disease_precautions)} diseases from raw_data/Disease_precaution.csv")
+    except Exception as e:
+        print(f"⚠️ Error loading raw_data/Disease_precaution.csv: {e}")
+    
+    return disease_precautions
+
+def load_general_advices():
+    """Load disease-specific diet/workout advice from raw_data/General_Advices.csv"""
+    disease_advice = {}
+    file_path = os.path.join(get_base_path(), 'raw_data', 'General_Advices.csv')
+    
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
+            reader = csv.DictReader(file)
+            for row in reader:
+                disease_name = row.get('disease', '').strip()
+                advice = row.get('workout', '').strip()
+                
+                if disease_name and advice:
+                    disease_key = disease_name.lower().strip()
+                    if disease_key not in disease_advice:
+                        disease_advice[disease_key] = []
+                    disease_advice[disease_key].append(advice)
+        print(f"✅ Loaded {sum(len(v) for v in disease_advice.values())} advice items for {len(disease_advice)} diseases from raw_data/General_Advices.csv")
+    except Exception as e:
+        print(f"⚠️ Error loading raw_data/General_Advices.csv: {e}")
+    
+    return disease_advice
+
+def load_disease_info_from_data_folder():
+    """Load disease info from data/disease_info.csv (fallback)"""
+    disease_info = {}
+    file_path = os.path.join(get_base_path(), 'data', 'disease_info.csv')
+    
+    try:
+        with open(file_path, 'r', encoding='utf-8') as file:
             reader = csv.DictReader(file)
             for row in reader:
                 disease_name = row.get('Disease', '').strip()
                 if disease_name:
-                    disease_info[disease_name] = {
-                        'description': row.get('Description', 'No description available').strip(),
-                        'medications': row.get('Medications', 'No medication information available').strip(),
-                        'diets': row.get('Diets', 'No diet recommendations available').strip(),
-                        'advice': row.get('Advice', 'No additional advice available').strip()
+                    disease_info[disease_name.lower()] = {
+                        'description': row.get('Description', '').strip(),
+                        'medications': row.get('Medications', '').strip(),
+                        'diets': row.get('Diets', '').strip(),
+                        'advice': row.get('Advice', '').strip()
                     }
-        print(f"✅ Loaded {len(disease_info)} disease info records from disease_info.csv")
+        print(f"✅ Loaded {len(disease_info)} disease info records from data/disease_info.csv")
     except Exception as e:
-        print(f"⚠️ Error loading disease_info.csv: {e}")
-        print(f"   Path tried: {info_path}")
+        print(f"⚠️ Error loading data/disease_info.csv: {e}")
     
     return disease_info
 
-def load_disease_precautions():
-    """Load disease precautions from disease_precautions.csv"""
+def load_disease_precautions_from_data_folder():
+    """Load precautions from data/disease_precautions.csv (fallback)"""
     disease_precautions = {}
-    precautions_path = os.path.join(os.path.dirname(__file__), 'data', 'disease_precautions.csv')
+    file_path = os.path.join(get_base_path(), 'data', 'disease_precautions.csv')
     
     try:
-        with open(precautions_path, 'r', encoding='utf-8') as file:
+        with open(file_path, 'r', encoding='utf-8') as file:
             reader = csv.DictReader(file)
             for row in reader:
                 disease_name = row.get('Disease', '').strip()
                 precaution = row.get('Precaution', '').strip()
                 if disease_name and precaution:
-                    if disease_name not in disease_precautions:
-                        disease_precautions[disease_name] = []
-                    disease_precautions[disease_name].append(precaution)
-        print(f"✅ Loaded precautions for {len(disease_precautions)} diseases from disease_precautions.csv")
+                    disease_key = disease_name.lower()
+                    if disease_key not in disease_precautions:
+                        disease_precautions[disease_key] = []
+                    disease_precautions[disease_key].append(precaution)
+        print(f"✅ Loaded precautions for {len(disease_precautions)} diseases from data/disease_precautions.csv")
     except Exception as e:
-        print(f"⚠️ Error loading disease_precautions.csv: {e}")
-        print(f"   Path tried: {precautions_path}")
+        print(f"⚠️ Error loading data/disease_precautions.csv: {e}")
     
     return disease_precautions
 
-# Load disease details
-disease_info = load_disease_info()
-disease_precautions = load_disease_precautions()
+# Load all disease data from both folders
+print("\n" + "="*50)
+print("📂 LOADING DISEASE DATA FROM CSV FILES")
+print("="*50)
+
+# Load from raw_data folder
+descriptions = load_disease_descriptions()
+medications_list = load_disease_medications()
+diets_list = load_disease_diets()
+precautions_list = load_disease_precautions()
+advice_list = load_general_advices()
+
+# Load from data folder (fallback)
+disease_info_fallback = load_disease_info_from_data_folder()
+disease_precautions_fallback = load_disease_precautions_from_data_folder()
+
+# Merge all data into a single dictionary
+def get_complete_disease_details(disease_name):
+    """Get complete disease details by merging data from all sources"""
+    disease_key = disease_name.lower().strip()
+    
+    # Start with empty details - ADVICE AS LIST (important for frontend)
+    details = {
+        'description': '',
+        'medications': '',
+        'diets': '',
+        'advice': [],  # LIST, not string
+        'precautions': []
+    }
+    
+    # Get description (priority: raw_data > data folder)
+    if disease_key in descriptions:
+        details['description'] = descriptions[disease_key]
+    elif disease_key in disease_info_fallback:
+        details['description'] = disease_info_fallback[disease_key].get('description', '')
+    
+    # Get medications (priority: raw_data > data folder)
+    if disease_key in medications_list:
+        details['medications'] = ', '.join(medications_list[disease_key])
+    elif disease_key in disease_info_fallback:
+        details['medications'] = disease_info_fallback[disease_key].get('medications', '')
+    
+    # Get diets (priority: raw_data > data folder)
+    if disease_key in diets_list:
+        details['diets'] = ', '.join(diets_list[disease_key])
+    elif disease_key in disease_info_fallback:
+        details['diets'] = disease_info_fallback[disease_key].get('diets', '')
+    
+    # Get advice from General_Advices.csv (this is a list of items)
+    if disease_key in advice_list:
+        details['advice'] = advice_list[disease_key]  # This is a list
+    elif disease_key in disease_info_fallback:
+        # Convert string advice to list for consistency
+        advice_str = disease_info_fallback[disease_key].get('advice', '')
+        if advice_str:
+            details['advice'] = [advice_str]  # Wrap in list
+        else:
+            details['advice'] = ["Consult a healthcare professional for proper guidance."]
+    
+    # Get precautions (priority: raw_data > data folder)
+    if disease_key in precautions_list:
+        details['precautions'] = precautions_list[disease_key]
+    elif disease_key in disease_precautions_fallback:
+        details['precautions'] = disease_precautions_fallback[disease_key]
+    
+    # Set default values if empty
+    if not details['description']:
+        details['description'] = f"No detailed description available for {disease_name}."
+    if not details['medications']:
+        details['medications'] = "No medication information available. Please consult a doctor."
+    if not details['diets']:
+        details['diets'] = "No diet recommendations available. Maintain a balanced diet."
+    if not details['advice']:
+        details['advice'] = ["Consult a healthcare professional for proper guidance."]
+    if not details['precautions']:
+        details['precautions'] = ["Consult a healthcare professional for proper guidance."]
+    
+    return details
+
+print(f"\n📊 Summary:")
+print(f"   - Descriptions: {len(descriptions)}")
+print(f"   - Medications: {len(medications_list)}")
+print(f"   - Diets: {len(diets_list)}")
+print(f"   - Precautions: {len(precautions_list)}")
+print(f"   - Advice Items: {sum(len(v) for v in advice_list.values())} for {len(advice_list)} diseases")
+print("="*50 + "\n")
 
 # ==================================================
 # EXISTING WEB ROUTES (Flask Templates)
@@ -260,19 +455,32 @@ def api_predict():
         top_disease = top_results[0][0] if top_results else "Unknown"
         top_confidence = top_results[0][1] if top_results else 0
         
-        # Get detailed information from CSV files
-        details = disease_info.get(top_disease, {})
-        precautions = disease_precautions.get(top_disease, [])
+        # Get detailed information from merged data
+        main_details = get_complete_disease_details(top_disease)
+        
+        # Get details for other predictions
+        all_predictions_with_details = []
+        for disease, confidence in top_results:
+            details = get_complete_disease_details(disease)
+            all_predictions_with_details.append({
+                "disease": disease,
+                "confidence": confidence,
+                "description": details['description'],
+                "medications": details['medications'],
+                "diets": details['diets'],
+                "advice": details['advice'],  # This is now a list
+                "precautions": details['precautions']
+            })
         
         prediction_result = {
             "top_disease": top_disease,
             "confidence": top_confidence,
-            "all_predictions": [{"disease": d, "confidence": c} for d, c in top_results],
-            "description": details.get('description', 'No detailed description available for this disease.'),
-            "medications": details.get('medications', 'No medication information available.'),
-            "diets": details.get('diets', 'No diet recommendations available.'),
-            "advice": details.get('advice', 'No additional advice available.'),
-            "precautions": precautions if precautions else ['Consult a healthcare professional for proper guidance.']
+            "all_predictions": all_predictions_with_details,
+            "description": main_details['description'],
+            "medications": main_details['medications'],
+            "diets": main_details['diets'],
+            "advice": main_details['advice'],  # This is now a list
+            "precautions": main_details['precautions']
         }
         
         # Save to history
@@ -400,11 +608,10 @@ def get_symptoms():
         return jsonify({'error': 'Failed to fetch symptoms'}), 500
 
 if __name__ == "__main__":
-    print("=" * 50)
+    print("\n" + "="*50)
     print("🚀 Starting Swasthya Rakshak Backend Server")
-    print("=" * 50)
+    print("="*50)
     print(f"📊 Loaded {len(all_symptoms)} unique symptoms")
-    print(f"📋 Loaded {len(disease_info)} disease info records")
-    print(f"🛡️ Loaded precautions for {len(disease_precautions)} diseases")
-    print("=" * 50)
+    print(f"📋 Total diseases in knowledge base: {len(diseases)}")
+    print("="*50 + "\n")
     app.run(debug=True, port=5000)
